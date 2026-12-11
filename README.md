@@ -52,12 +52,16 @@ uv run inspect-sort-report results/ --readme README.md
 ## Development
 
 ```bash
-uv sync               # create the dev environment
-uv run ruff check .   # lint
-uv run ruff format .  # format
-uv run pytest         # tests
+uv sync                      # create the dev environment
+uv run pre-commit install    # run the checks below automatically on every commit
+uv run ruff check .          # lint
+uv run ruff format .         # format
+uv run mypy                  # type check (strict for src/)
+uv run pytest --cov          # tests with coverage
 uv run shellcheck scripts/*.sh
 ```
+
+CI runs the same checks on every push and pull request. Coverage below 80% raises a warning.
 
 If a ROS 2 environment is sourced in the same shell, run the tests with `PYTHONPATH` unset, since ROS adds its own pytest plugins.
 
