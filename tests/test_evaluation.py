@@ -60,7 +60,8 @@ def test_parse_bool_variants(value, expected):
     ("field", "value", "match"),
     [
         ("label", "broken", "expected one of good, defective"),
-        ("label", "none", "expected one of good, defective,? got"),
+        ("label", "none", "expected one of good, defective, got"),
+        ("placed_in", "floor", "expected good, defective or none"),
         ("grasped", "maybe", "expected yes/no"),
         ("trial", "x", "trial must be an integer"),
         ("policy", " ", "policy is empty"),
