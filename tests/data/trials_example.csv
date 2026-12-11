@@ -1,0 +1,11 @@
+policy,trial,label,position,grasped,placed_in,notes
+act_baseline,1,good,A,yes,good,
+act_baseline,2,defective,B,yes,good,wrong bin
+act_baseline,3,good,C,yes,good,
+act_baseline,4,defective,A,no,none,missed grasp
+act_baseline,5,good,B,yes,none,dropped over the bins
+act_baseline,6,defective,C,yes,defective,
+smolvla,1,good,A,yes,good,
+smolvla,2,defective,B,yes,defective,
+smolvla,3,good,C,yes,good,
+smolvla,4,defective,A,yes,defective,
