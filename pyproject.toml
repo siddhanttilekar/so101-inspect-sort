@@ -8,6 +8,9 @@ authors = [{ name = "Siddhant Tilekar" }]
 requires-python = ">=3.11"
 dependencies = []
 
+[project.scripts]
+inspect-sort-report = "so101_inspect_sort.report:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8.3",
