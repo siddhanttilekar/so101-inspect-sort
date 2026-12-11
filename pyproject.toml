@@ -15,6 +15,7 @@ inspect-sort-report = "so101_inspect_sort.report:main"
 dev = [
     "mypy>=1.13",
     "pytest>=8.3",
+    "pytest-cov>=6.0",
     "ruff>=0.8",
     "shellcheck-py>=0.10",
 ]
@@ -46,3 +47,10 @@ disallow_incomplete_defs = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.coverage.run]
+source = ["so101_inspect_sort"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
