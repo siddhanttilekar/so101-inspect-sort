@@ -97,15 +97,21 @@ def _parse_bool(value: str, where: str) -> bool:
     raise TrialLogError(f"{where}: expected yes/no, got {value!r}")
 
 
-def _parse_label(value: str, where: str, allow_none: bool = False) -> Label | None:
-    v = value.strip().lower()
-    if allow_none and v in _NONE:
+def _parse_label(value: str, where: str) -> Label:
+    try:
+        return Label(value.strip().lower())
+    except ValueError:
+        allowed = ", ".join(label.value for label in Label)
+        raise TrialLogError(f"{where}: expected one of {allowed}, got {value!r}") from None
+
+
+def _parse_placed_in(value: str, where: str) -> Label | None:
+    if value.strip().lower() in _NONE:
         return None
     try:
-        return Label(v)
-    except ValueError:
-        allowed = ", ".join(label.value for label in Label) + (", none" if allow_none else "")
-        raise TrialLogError(f"{where}: expected one of {allowed}, got {value!r}") from None
+        return _parse_label(value, where)
+    except TrialLogError:
+        raise TrialLogError(f"{where}: expected good, defective or none, got {value!r}") from None
 
 
 def parse_row(row: dict[str, str], where: str = "row") -> Trial:
@@ -124,7 +130,7 @@ def parse_row(row: dict[str, str], where: str = "row") -> Trial:
         trial=trial,
         label=_parse_label(row["label"], where),
         grasped=_parse_bool(row["grasped"], where),
-        placed_in=_parse_label(row["placed_in"], where, allow_none=True),
+        placed_in=_parse_placed_in(row["placed_in"], where),
         position=(row.get("position") or "").strip(),
         notes=(row.get("notes") or "").strip(),
     )
