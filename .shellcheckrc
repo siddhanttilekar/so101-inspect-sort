@@ -1,0 +1,3 @@
+# Resolve `source` paths relative to the script, so scripts/config.sh is checked too.
+source-path=SCRIPTDIR
+external-sources=true

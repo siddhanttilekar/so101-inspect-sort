@@ -1,0 +1,28 @@
+# shellcheck shell=bash
+# shellcheck disable=SC2034  # variables are used by the scripts that source this file
+#
+# Machine-specific settings, sourced by the other scripts. Edit for your setup.
+# Find ports with `lerobot-find-port`; list cameras with `lerobot-find-cameras opencv`.
+
+FOLLOWER_PORT=/dev/ttyACM0
+LEADER_PORT=/dev/ttyACM1
+FOLLOWER_ID=my_follower
+LEADER_ID=my_leader
+
+HF_USER="${HF_USER:-$(python -c 'from huggingface_hub import whoami; print(whoami()["name"])')}"
+
+# One instruction for every episode. It must not name the class of the part:
+# the policy has to infer good vs defective from the images (checked in tests/test_config.py).
+TASK="Inspect the part and place it in the matching bin"
+
+# Wrist camera: plain USB webcam (stable by-id path).
+WRIST_CAM=/dev/v4l/by-id/usb-Generic_USB_HD_Camera_200910120001-video-index0
+# Overview camera: RealSense D415 used as a plain V4L2 camera (it is on USB 2, so the
+# intelrealsense driver fails). Use the RGB interface (:1.3) via by-path; the by-id
+# "video-index0" link can point at the depth stream. Re-check if the USB port changes.
+TOP_CAM=/dev/v4l/by-path/pci-0000:00:14.0-usb-0:2.2:1.3-video-index0
+
+CAMERAS="{ wrist: {type: opencv, index_or_path: ${WRIST_CAM}, width: 640, height: 480, fps: 30, warmup_s: 5}, top: {type: opencv, index_or_path: ${TOP_CAM}, width: 640, height: 480, fps: 15, warmup_s: 5}}"
+
+# Limit per-step joint motion during policy runs.
+MAX_RELATIVE_TARGET=10

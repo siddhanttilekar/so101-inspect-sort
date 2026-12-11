@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Run a trained policy on the follower arm without recording.
+# Keep a hand near the follower's power supply.
+# Usage: ./scripts/rollout.sh <policy_path_or_hub_id> [duration_s]
+set -euo pipefail
+# shellcheck source=config.sh
+source "$(dirname "$0")/config.sh"
+POLICY="${1:?policy path or hub id}"
+DURATION="${2:-30}"
+
+lerobot-rollout \
+  --strategy.type=base \
+  --policy.path="$POLICY" \
+  --robot.type=so101_follower --robot.port="$FOLLOWER_PORT" --robot.id="$FOLLOWER_ID" \
+  --robot.max_relative_target="$MAX_RELATIVE_TARGET" \
+  --robot.cameras="$CAMERAS" \
+  --task="$TASK" --duration="$DURATION" --display_data=true
