@@ -40,21 +40,17 @@ def grid_shape(
 
 
 def interleave(counts: Sequence[tuple[str, int]]) -> list[str]:
-    """Order parts round-robin by name, e.g. a, b, c, a, b, c, a, a.
+    """Spread each kind of part evenly over the sequence.
 
-    Mixing the variants across the bed means a local print failure (poor adhesion in one
-    corner, for example) costs a few parts of each kind instead of all parts of one kind.
+    The k-th of n parts of a kind is placed at fraction (k + 0.5) / n of the sequence,
+    so a kind with many parts is not left clustered at the end. Mixing the variants
+    across the bed means a local print failure (poor adhesion in one corner, for
+    example) costs a few parts of each kind instead of all parts of one kind.
     """
-    remaining = {name: n for name, n in counts}
-    if any(n < 0 for n in remaining.values()):
+    if any(n < 0 for _, n in counts):
         raise LayoutError("part counts must be non-negative")
-    order: list[str] = []
-    while any(remaining.values()):
-        for name, _ in counts:
-            if remaining[name] > 0:
-                order.append(name)
-                remaining[name] -= 1
-    return order
+    keyed = [((k + 0.5) / n, kind, name) for kind, (name, n) in enumerate(counts) for k in range(n)]
+    return [name for _, _, name in sorted(keyed)]
 
 
 def layout_grid(
@@ -82,7 +78,12 @@ def layout_grid(
     # Offset that centres the used part of the grid on the bed.
     x0 = (bed[0] - (used_cols * pitch_x - gap)) / 2 + footprint[0] / 2
     y0 = (bed[1] - (used_rows * pitch_y - gap)) / 2 + footprint[1] / 2
-    return [
-        Placement(name, x0 + (i % cols) * pitch_x, y0 + (i // cols) * pitch_y)
-        for i, name in enumerate(names)
-    ]
+    placements = []
+    for i, name in enumerate(names):
+        row, j = divmod(i, cols)
+        # Shift each full row by one more column than the row before (a diagonal pattern),
+        # so the interleaved order does not line up into single-variant columns.
+        # A partial last row stays left-aligned so the grid stays compact.
+        col = (j + row) % cols if (row + 1) * cols <= len(names) else j
+        placements.append(Placement(name, x0 + col * pitch_x, y0 + row * pitch_y))
+    return placements

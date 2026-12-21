@@ -29,8 +29,15 @@ def test_grid_shape_rejects_bad_input(bed, footprint, gap, margin):
         grid_shape(bed, footprint, gap, margin)
 
 
-def test_interleave_round_robin():
-    assert interleave([("a", 3), ("b", 1), ("c", 2)]) == ["a", "b", "c", "a", "c", "a"]
+def test_interleave_spreads_kinds_evenly():
+    assert interleave([("a", 3), ("b", 1), ("c", 2)]) == ["a", "c", "a", "b", "c", "a"]
+
+
+def test_interleave_does_not_cluster_the_largest_kind():
+    order = interleave([("good", 18), ("x", 6), ("y", 6), ("z", 6)])
+    # Every block of 6 consecutive parts (one plate row) holds 3 good parts.
+    for row in range(6):
+        assert order[row * 6 : row * 6 + 6].count("good") == 3
 
 
 def test_interleave_rejects_negative_count():
@@ -47,6 +54,24 @@ def test_layout_counts_and_bounds():
     for p in placements:
         assert 5 + 14 <= p.x <= 220 - 5 - 14
         assert 5 + 14 <= p.y <= 220 - 5 - 14
+
+
+def test_layout_mixes_rows_and_columns():
+    counts = [("good", 18), ("missing_hole", 6), ("missing_tab", 6), ("chipped_corner", 6)]
+    placements = layout_grid(counts, footprint=(28, 28), bed=(220, 220))
+    for attr in ("x", "y"):
+        lines: dict[float, set[str]] = {}
+        for p in placements:
+            lines.setdefault(round(getattr(p, attr), 6), set()).add(p.name)
+        assert len(lines) == 6
+        # No row or column holds only one variant.
+        assert all(len(names) >= 2 for names in lines.values())
+
+
+def test_layout_partial_grid_fills_first_cells():
+    placements = layout_grid([("a", 5), ("b", 3)], footprint=(28, 28), bed=(220, 220))
+    assert len({(p.x, p.y) for p in placements}) == 8
+    assert len({p.y for p in placements}) == 2  # 6 in the first row, 2 in the second
 
 
 def test_layout_no_overlap():
