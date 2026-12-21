@@ -28,4 +28,9 @@ export MPLCONFIGDIR="$PROJ_DATA/cache/matplotlib"
 # The cluster has no ffmpeg; PyAV ships its own, so decode dataset videos with it.
 VIDEO_BACKEND=pyav
 
+# Fixed local folder of a dataset, shared by prefetch.sh and the training jobs.
+dataset_root() {
+  echo "$PROJ_DATA/datasets/$1"
+}
+
 umask 077  # new files and folders are private to the user
