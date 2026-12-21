@@ -24,7 +24,6 @@ export UV_PYTHON_PREFERENCE=only-managed     # use uv's own Python, not system o
 export TORCH_HOME="$PROJ_DATA/torch_home"    # pretrained backbone weights
 export XDG_CACHE_HOME="$PROJ_DATA/cache"     # anything else that caches under ~/.cache
 export MPLCONFIGDIR="$PROJ_DATA/cache/matplotlib"
-export WANDB_DIR="$PROJ_DATA/wandb"
 
 # The cluster has no ffmpeg; PyAV ships its own, so decode dataset videos with it.
 VIDEO_BACKEND=pyav
