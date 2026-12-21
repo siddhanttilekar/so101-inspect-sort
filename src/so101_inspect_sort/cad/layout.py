@@ -6,6 +6,7 @@ that share a footprint.
 
 from __future__ import annotations
 
+import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -39,18 +40,42 @@ def grid_shape(
     return max(cols, 0), max(rows, 0)
 
 
-def interleave(counts: Sequence[tuple[str, int]]) -> list[str]:
-    """Spread each kind of part evenly over the sequence.
+def _imbalance(order: Sequence[str], cols: int) -> float:
+    """Largest excess of one kind in any row or column over its fair share of that line."""
+    total = len(order)
+    share = {name: order.count(name) / total for name in set(order)}
+    lines: dict[tuple[str, int], list[str]] = {}
+    for i, name in enumerate(order):
+        row, col = divmod(i, cols)
+        lines.setdefault(("row", row), []).append(name)
+        lines.setdefault(("col", col), []).append(name)
+    return max(
+        line.count(name) - share[name] * len(line) for line in lines.values() for name in share
+    )
 
-    The k-th of n parts of a kind is placed at fraction (k + 0.5) / n of the sequence,
-    so a kind with many parts is not left clustered at the end. Mixing the variants
-    across the bed means a local print failure (poor adhesion in one corner, for
-    example) costs a few parts of each kind instead of all parts of one kind.
+
+def mixed_order(counts: Sequence[tuple[str, int]], cols: int, trials: int = 200) -> list[str]:
+    """Order parts for row-major filling so every row and column gets a fair mix of kinds.
+
+    Mixing the variants across the bed means a local print failure (poor adhesion in one
+    corner, for example) costs a few parts of each kind instead of all parts of one kind.
+    Fixed-pattern interleaving lines up into single-kind columns for some grid widths, so
+    this tries ``trials`` seeded shuffles and keeps the most even one. The result is
+    deterministic: the same counts and grid always give the same order.
     """
     if any(n < 0 for _, n in counts):
         raise LayoutError("part counts must be non-negative")
-    keyed = [((k + 0.5) / n, kind, name) for kind, (name, n) in enumerate(counts) for k in range(n)]
-    return [name for _, _, name in sorted(keyed)]
+    names = [name for name, n in counts for _ in range(n)]
+    if len(set(names)) < 2:
+        return names
+    best, best_score = names, _imbalance(names, cols)
+    for seed in range(trials):
+        candidate = names.copy()
+        random.Random(seed).shuffle(candidate)
+        score = _imbalance(candidate, cols)
+        if score < best_score:
+            best, best_score = candidate, score
+    return best
 
 
 def layout_grid(
@@ -61,13 +86,14 @@ def layout_grid(
     margin: float = 5.0,
 ) -> list[Placement]:
     """Place parts on a regular grid, centred on the bed, filling row by row."""
-    names = interleave(counts)
     cols, rows = grid_shape(bed, footprint, gap, margin)
-    if len(names) > cols * rows:
+    n = sum(count for _, count in counts)
+    if n > cols * rows:
         raise LayoutError(
-            f"{len(names)} parts do not fit on a {bed[0]:g} x {bed[1]:g} mm bed: "
+            f"{n} parts do not fit on a {bed[0]:g} x {bed[1]:g} mm bed: "
             f"room for {cols} x {rows} = {cols * rows} with a {gap:g} mm gap"
         )
+    names = mixed_order(counts, cols)
     if not names:
         return []
 
@@ -78,12 +104,7 @@ def layout_grid(
     # Offset that centres the used part of the grid on the bed.
     x0 = (bed[0] - (used_cols * pitch_x - gap)) / 2 + footprint[0] / 2
     y0 = (bed[1] - (used_rows * pitch_y - gap)) / 2 + footprint[1] / 2
-    placements = []
-    for i, name in enumerate(names):
-        row, j = divmod(i, cols)
-        # Shift each full row by one more column than the row before (a diagonal pattern),
-        # so the interleaved order does not line up into single-variant columns.
-        # A partial last row stays left-aligned so the grid stays compact.
-        col = (j + row) % cols if (row + 1) * cols <= len(names) else j
-        placements.append(Placement(name, x0 + col * pitch_x, y0 + row * pitch_y))
-    return placements
+    return [
+        Placement(name, x0 + (i % cols) * pitch_x, y0 + (i // cols) * pitch_y)
+        for i, name in enumerate(names)
+    ]

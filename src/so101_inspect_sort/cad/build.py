@@ -1,7 +1,7 @@
 """Generate print files and preview images for the inspection test parts.
 
 Usage:
-    uv run --group cad python -m so101_inspect_sort.cad.build --bed 220 220 --out cad
+    uv run --group cad python -m so101_inspect_sort.cad.build --bed 255 255 --out cad
 
 Writes:
     <out>/stl/bracket_<variant>.stl        one file per variant
@@ -33,10 +33,10 @@ from mpl_toolkits.mplot3d import Axes3D  # noqa: E402
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection  # noqa: E402
 
 DEFAULT_COUNTS = {
-    Variant.GOOD: 18,
-    Variant.MISSING_HOLE: 6,
-    Variant.MISSING_TAB: 6,
-    Variant.CHIPPED_CORNER: 6,
+    Variant.GOOD: 25,
+    Variant.MISSING_HOLE: 8,
+    Variant.MISSING_TAB: 8,
+    Variant.CHIPPED_CORNER: 8,
 }
 LABELS = {
     Variant.GOOD: "Good",
@@ -155,7 +155,7 @@ def build(
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=Path("cad"))
-    parser.add_argument("--bed", type=float, nargs=2, default=(220.0, 220.0), metavar=("W", "D"))
+    parser.add_argument("--bed", type=float, nargs=2, default=(255.0, 255.0), metavar=("W", "D"))
     parser.add_argument("--gap", type=float, default=6.0, help="space between parts in mm")
     for variant, n in DEFAULT_COUNTS.items():
         flag = "--" + variant.value.replace("_", "-")
