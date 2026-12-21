@@ -32,6 +32,7 @@ _No evaluation runs yet._
 
 ```
 scripts/   recording, training and rollout wrappers around the lerobot-* commands
+scripts/hpc/  environment setup and Slurm jobs for cluster training
 src/       trial-log parsing, metrics and the README results table generator
 tests/     unit tests (run in CI, no robot required)
 docs/      hardware setup and evaluation protocol
@@ -39,7 +40,7 @@ docs/      hardware setup and evaluation protocol
 
 ## Usage
 
-Hardware and environment details: [`docs/setup.md`](docs/setup.md). Robot scripts run inside the LeRobot environment.
+Hardware and environment details: [`docs/setup.md`](docs/setup.md). Robot scripts run inside the LeRobot environment on the laptop; training runs on the NHR@FAU Alex cluster ([`docs/hpc.md`](docs/hpc.md)).
 
 ```bash
 ./scripts/check_setup.sh                            # confirm arms and cameras are connected
@@ -58,7 +59,7 @@ uv run ruff check .          # lint
 uv run ruff format .         # format
 uv run mypy                  # type check (strict for src/)
 uv run pytest --cov          # tests with coverage
-uv run shellcheck scripts/*.sh
+uv run shellcheck scripts/*.sh scripts/hpc/*.sh
 ```
 
 CI runs the same checks on every push and pull request. Coverage below 80% raises a warning.
