@@ -26,6 +26,7 @@ nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 
 "$VENV/bin/lerobot-train" \
   --dataset.repo_id="$DATASET" \
+  --dataset.root="$(dataset_root "$DATASET")" \
   --dataset.video_backend="$VIDEO_BACKEND" \
   --policy.type=act --policy.push_to_hub=false \
   --output_dir="$PROJ_DATA/outputs/${RUN}_${SLURM_JOB_ID}" --job_name="$RUN" \
