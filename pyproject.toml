@@ -12,6 +12,13 @@ dependencies = []
 inspect-sort-report = "so101_inspect_sort.report:main"
 
 [dependency-groups]
+cad = [
+    "cadquery>=2.5",
+    "lxml>=5.3",
+    "matplotlib>=3.9",
+    "networkx>=3.3",
+    "trimesh>=4.5",
+]
 dev = [
     "mypy>=1.13",
     "pre-commit>=4.0",
@@ -44,6 +51,11 @@ strict = true
 module = "tests.*"
 disallow_untyped_defs = false
 disallow_incomplete_defs = false
+
+[[tool.mypy.overrides]]
+# matplotlib's 3D toolkit ships without type information.
+module = "mpl_toolkits.*"
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
