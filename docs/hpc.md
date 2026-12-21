@@ -36,6 +36,16 @@ tail -f $WORK/lerobot/so101-inspect-sort/logs/act-train-<jobid>.out
 
 Checkpoints are written to `$PROJ_DATA/outputs/<run>_<jobid>/`.
 
+`prefetch.sh` stores each dataset in `$PROJ_DATA/datasets/<repo_id>` and then loads it once
+in offline mode, exactly as a job does. Jobs load from that folder with `--dataset.root`.
+
+### Sharing the account with other projects
+
+Other projects on the same account take precedence. `submit_train_act.sh` refuses to submit
+while any job not belonging to this project (`act-train`, `smolvla-train`) is waiting in the
+queue, and lists those jobs. `FORCE=1` overrides the check. Every job from this project is
+also submitted with `--nice=500`, so it queues behind other waiting jobs of the account.
+
 ## Notes
 
 - The cluster has no system ffmpeg. Dataset videos are decoded with PyAV, which ships its own.
