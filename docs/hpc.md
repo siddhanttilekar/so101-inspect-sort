@@ -20,7 +20,7 @@ no `~/.bashrc` edits and no shared caches.
 mkdir -p ~/projects/lerobot && cd ~/projects/lerobot
 git clone https://github.com/siddhanttilekar/so101-inspect-sort.git
 cd so101-inspect-sort
-./scripts/hpc/setup_env.sh   # LeRobot 0.7.1, PyTorch CUDA 12.6 wheels, Python 3.12 via uv
+./scripts/hpc/setup_env.sh   # LeRobot 0.7.1 with training extras, PyTorch CUDA 12.6 wheels, Python 3.12 via uv
 ```
 
 ## Training
