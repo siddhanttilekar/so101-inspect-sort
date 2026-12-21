@@ -17,8 +17,9 @@ mkdir -p "$PROJ_DATA"/{hf_home,uv_cache,uv_python,torch_home,cache,outputs,logs}
 if [[ ! -x "$VENV/bin/python" ]]; then
   uv venv --python 3.12 "$VENV"
 fi
+# The "training" extra adds the dataset tools (datasets, PyAV) that the base package leaves out.
 uv pip install --python "$VENV/bin/python" --torch-backend="$TORCH_BACKEND" \
-  "lerobot==${LEROBOT_VERSION}"
+  "lerobot[training]==${LEROBOT_VERSION}"
 
 "$VENV/bin/python" - <<'PY'
 import importlib.metadata as md
