@@ -11,16 +11,12 @@ z up from the print bed.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import StrEnum
 
 import cadquery as cq
 
+from so101_inspect_sort.task import Variant
 
-class Variant(StrEnum):
-    GOOD = "good"
-    MISSING_HOLE = "missing_hole"  # defect A (training)
-    MISSING_TAB = "missing_tab"  # defect B (training)
-    CHIPPED_CORNER = "chipped_corner"  # defect C (held out to test unseen defects)
+__all__ = ["BracketParams", "Variant", "bracket_solid", "make_bracket"]
 
 
 @dataclass(frozen=True)

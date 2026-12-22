@@ -19,7 +19,9 @@ def test_results_table_rows():
     lines = table.splitlines()
     assert lines[0].startswith("| Policy |")
     assert len(lines) == 4  # header, separator, two policies
-    assert lines[2].startswith("| act_baseline | 6 | 5/6 (83%) | 3/4 (75%) | **3/6 (50%)** |")
+    assert lines[2] == (
+        "| act_baseline | 8 | 7/8 (88%) | **3/6 (50%)** | 2/6 (33%) | **1/2 (50%)** | 0/2 (0%) |"
+    )
 
 
 def test_results_table_empty():
@@ -40,7 +42,15 @@ def test_replace_results_block_requires_markers():
 
 def test_main_prints_table(capsys):
     assert main([str(DATA)]) == 0
-    assert "| smolvla | 4 |" in capsys.readouterr().out
+    assert "| modular | 4 |" in capsys.readouterr().out
+
+
+def test_main_prints_confusion_tables(capsys):
+    assert main([str(DATA), "--confusion"]) == 0
+    out = capsys.readouterr().out
+    assert "**act_baseline**" in out
+    assert "| chipped_corner | 1 | 0 | 1 | 0 | 0 |" in out
+    assert "| chipped_corner | 0 | 0 | 0 | 2 | 0 |" in out
 
 
 def test_main_updates_readme(tmp_path):
@@ -52,7 +62,7 @@ def test_main_updates_readme(tmp_path):
 
 def test_main_reports_bad_log(tmp_path, capsys):
     bad = tmp_path / "bad.csv"
-    bad.write_text("policy,trial,label,grasped,placed_in\nact,1,good,no,good\n")
+    bad.write_text("policy,trial,variant,grasped,placed_in\nact,1,good,no,ok\n")
     assert main([str(bad)]) == 1
     assert "grasped is false" in capsys.readouterr().err
 

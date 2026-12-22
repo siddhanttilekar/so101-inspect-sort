@@ -10,15 +10,27 @@ The arm looks at a part, decides whether it is good or defective, and places it 
 
 ## Task
 
-- Two part classes with the same shape and size: **good** and **defective**. The defect is a visible feature, so the decision has to come from the camera images.
-- Two bins at fixed positions, one per class.
-- Two cameras: a wrist camera for a close view of the part and an overview camera for the workspace.
-- The instruction given to the policy is the same for every episode and does not name the class ([`scripts/config.sh`](scripts/config.sh), enforced by [`tests/test_config.py`](tests/test_config.py)).
+An inspection station at the end of a (simulated) conveyor: parts arrive one at a time in an
+infeed zone, the arm inspects each one and places it in the i.O. bin or in the reject bin for
+its defect type. A fourth bin takes defects the system cannot classify, for manual review.
+
+- Four variants of a parametric 3D-printed bracket with the same footprint: good, missing hole
+  and missing tab (in the training data), and a chipped corner that is **held out** to test
+  how the system handles a defect it has never seen.
+- Two cameras: an overview camera above the station and a wrist camera on the gripper.
+- Balanced, shuffled recording and evaluation schedules tie every episode to its label.
+
+Details: [`docs/task.md`](docs/task.md).
 
 ## Approach
 
-1. **ACT baseline:** imitation learning from teleoperated demonstrations, trained on the local GPU.
-2. **SmolVLA:** fine-tune a vision-language-action model with the same data and a language instruction, then compare against ACT on the same evaluation schedule.
+1. **ACT**, end to end: imitation learning from teleoperated demonstrations, trained from scratch.
+2. **SmolVLA**, end to end: the pretrained vision-language-action model, fine-tuned on the same
+   demonstrations.
+3. **Modular**: an anomaly detector trained on images of good parts only decides, and SmolVLA
+   places the part in the bin it is told.
+
+All three run the same 30-trial evaluation schedule.
 
 ## Results
 
@@ -33,7 +45,8 @@ _No evaluation runs yet._
 ```
 scripts/   recording, training and rollout wrappers around the lerobot-* commands
 scripts/hpc/  environment setup and Slurm jobs for cluster training
-src/       trial-log parsing, metrics and the README results table generator
+src/       task definition, schedules, trial-log metrics, CAD parts
+schedules/ recording and evaluation schedules
 tests/     unit tests (run in CI, no robot required)
 docs/      hardware setup and evaluation protocol
 ```

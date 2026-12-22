@@ -10,6 +10,7 @@ dependencies = []
 
 [project.scripts]
 inspect-sort-report = "so101_inspect_sort.report:main"
+inspect-sort-schedule = "so101_inspect_sort.schedule:main"
 
 [dependency-groups]
 cad = [

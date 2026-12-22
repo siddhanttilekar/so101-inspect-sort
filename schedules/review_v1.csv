@@ -1,0 +1,16 @@
+episode,variant,part_id,position
+0,good,G05,P2
+1,good,G01,P1
+2,missing_hole,A05,P5
+3,missing_tab,B05,P4
+4,missing_tab,B01,P2
+5,missing_hole,A01,P2
+6,good,G02,P3
+7,good,G03,P4
+8,missing_hole,A02,P4
+9,missing_tab,B03,P5
+10,missing_tab,B04,P3
+11,missing_hole,A04,P1
+12,missing_hole,A03,P3
+13,missing_tab,B02,P1
+14,good,G04,P5
