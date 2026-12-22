@@ -1,0 +1,82 @@
+# Task: inspection and sorting station
+
+## Problem
+
+In small-batch production (print farms, prototype shops, spare parts on demand), parts are
+often inspected by hand, and classic machine vision needs a new setup for every product and
+defect type. New defect types also appear during production. This project builds a low-cost
+inspection cell from an SO-101 arm and two cameras that learns a new part from a few dozen
+demonstrations, and measures how it handles a defect type it has never seen.
+
+## Station layout
+
+```
+                     [ infeed zone ]            parts arrive one at a time,
+                      P4        P5               like at the end of a conveyor
+                           P1
+                      P2        P3
+                         (robot)
+
+ [ ok ]                         [ nok_hole ]   [ nok_tab ]       [ review ]
+  i.O.                           missing hole   missing tab       unknown defect
+```
+
+- **Infeed zone:** a taped 10 x 10 cm square with five marked start positions. P1 is the
+  centre; "front" (P2, P3) is the side closer to the robot base. Parts lie with the tab
+  facing away from the robot, rotated by up to about 30 degrees.
+- **Bins:** fixed positions, taped to the table. Good parts go to `ok` (i.O.), the two known
+  defect types to their own reject bins (n.i.O.). The `review` bin takes parts that are
+  defective but match no known defect type.
+- **Cameras:** an overview camera above the station looking down, and a wrist camera on the
+  gripper. The leader arm stays out of both views.
+
+## Parts
+
+Parametric 3D-printed bracket in four variants ([`cad/`](../cad/README.md)); each printed part is
+numbered on its underside (not visible to the cameras).
+
+| Variant | Part numbers | Target bin | Role |
+|---|---|---|---|
+| `good` | G01–G25 | `ok` | Good part |
+| `missing_hole` | A01–A08 | `nok_hole` | Known defect, in training data |
+| `missing_tab` | B01–B08 | `nok_tab` | Known defect, in training data |
+| `chipped_corner` | C01–C08 | `review` | Held out: never in training data |
+
+The definitions live in [`task.py`](../src/so101_inspect_sort/task.py) and are shared by the CAD
+code, the schedules and the evaluation.
+
+## Approaches compared
+
+| Approach | Decides | Moves | Training |
+|---|---|---|---|
+| ACT | implicitly, end to end | ACT | From scratch on the demonstrations (ImageNet backbone) |
+| SmolVLA | implicitly, end to end | SmolVLA | Fine-tuned from the pretrained `smolvla_base` |
+| Modular | anomaly detector (trained on good parts only) | SmolVLA, told which bin | Detector: good-part images; SmolVLA: same demonstrations with the bin named in the instruction |
+
+End-to-end policies receive the same instruction in every episode, which does not name the
+class (enforced by [`tests/test_config.py`](../tests/test_config.py)). They can only learn
+bins that appear in demonstrations, so an unseen defect cannot reach `review` without a
+separate inspection step.
+
+## Recording procedure
+
+Schedules in [`schedules/`](../schedules) give, for every episode, the variant, the part
+number and the start position, balanced over positions and shuffled
+(`inspect-sort-schedule`). The row number equals LeRobot's episode index, which ties every
+recorded episode to its label.
+
+| Schedule | Episodes | Content |
+|---|---:|---|
+| `train_v1.csv` | 90 | 30 good, 30 missing hole, 30 missing tab, into `ok`, `nok_hole`, `nok_tab` |
+| `review_v1.csv` | 15 | 5 of each seen variant, placed in `review` (only for the instruction-following policy) |
+| `eval_v1.csv` | 30 | 15 good, 5 missing hole, 5 missing tab, 5 chipped corner |
+
+Each episode:
+
+1. **Reset:** take the previous part out of its bin (bins stay empty), place the next part
+   from the schedule at its position.
+2. **Demonstration:** move above the part, pause about one second so the wrist camera sees it,
+   grasp the base, place the part in its target bin, return to the rest pose.
+
+If an episode has to be discarded after recording, the schedule row must be removed with it so
+that indices stay aligned.
