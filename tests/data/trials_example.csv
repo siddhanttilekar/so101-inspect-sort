@@ -1,11 +1,13 @@
-policy,trial,label,position,grasped,placed_in,notes
-act_baseline,1,good,A,yes,good,
-act_baseline,2,defective,B,yes,good,wrong bin
-act_baseline,3,good,C,yes,good,
-act_baseline,4,defective,A,no,none,missed grasp
-act_baseline,5,good,B,yes,none,dropped over the bins
-act_baseline,6,defective,C,yes,defective,
-smolvla,1,good,A,yes,good,
-smolvla,2,defective,B,yes,defective,
-smolvla,3,good,C,yes,good,
-smolvla,4,defective,A,yes,defective,
+policy,trial,variant,part_id,position,grasped,placed_in,notes
+act_baseline,1,good,G01,P1,yes,ok,
+act_baseline,2,missing_hole,A01,P2,yes,ok,sorted as good
+act_baseline,3,missing_tab,B01,P3,yes,nok_tab,
+act_baseline,4,missing_hole,A02,P4,no,none,missed grasp
+act_baseline,5,good,G02,P5,yes,none,dropped over the bins
+act_baseline,6,missing_tab,B02,P1,yes,nok_hole,rejected as the wrong type
+act_baseline,7,chipped_corner,C01,P2,yes,ok,unseen defect sorted as good
+act_baseline,8,chipped_corner,C02,P3,yes,nok_tab,unseen defect rejected
+modular,1,good,G03,P1,yes,ok,
+modular,2,missing_hole,A03,P2,yes,nok_hole,
+modular,3,chipped_corner,C03,P3,yes,review,
+modular,4,chipped_corner,C04,P4,yes,review,

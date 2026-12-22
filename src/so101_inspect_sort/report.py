@@ -2,6 +2,7 @@
 
 Usage:
     inspect-sort-report results/                  # print the table
+    inspect-sort-report results/ --confusion      # plus true variant vs bin reached
     inspect-sort-report results/ --readme README.md   # rewrite the results block in README
 """
 
@@ -12,14 +13,22 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from so101_inspect_sort.evaluation import Summary, TrialLogError, load_trials, summarize
+from so101_inspect_sort.evaluation import (
+    Summary,
+    Trial,
+    TrialLogError,
+    confusion,
+    load_trials,
+    summarize,
+)
+from so101_inspect_sort.task import Bin
 
 START_MARKER = "<!-- results:start -->"
 END_MARKER = "<!-- results:end -->"
 
 HEADER = (
-    "| Policy | Trials | Grasp | Correct bin (of placed) | Success | Success (good) "
-    "| Success (defective) |\n"
+    "| Policy | Trials | Grasp | Sorted correctly (seen) | Exact bin (seen) "
+    "| Unseen defect rejected | Unseen defect to review |\n"
     "|---|---:|---:|---:|---:|---:|---:|"
 )
 
@@ -28,11 +37,29 @@ def results_table(summaries: Sequence[Summary]) -> str:
     if not summaries:
         return "_No evaluation runs yet._"
     rows = [
-        f"| {s.policy} | {s.trials} | {s.grasp} | {s.sorting} | **{s.success}** "
-        f"| {s.success_good} | {s.success_defective} |"
+        f"| {s.policy} | {s.trials} | {s.grasp} | **{s.seen_sorted}** | {s.seen_exact} "
+        f"| **{s.unseen_rejected}** | {s.unseen_review} |"
         for s in summaries
     ]
     return "\n".join([HEADER, *rows])
+
+
+def confusion_tables(trials: Sequence[Trial]) -> str:
+    """One Markdown table per policy: true variant (rows) against the bin reached."""
+    blocks = []
+    for policy, rows in confusion(trials).items():
+        columns = [b.value for b in Bin] + ["none"]
+        lines = [
+            f"**{policy}**",
+            "",
+            "| True variant | " + " | ".join(columns) + " |",
+            "|---|" + "---:|" * len(columns),
+        ]
+        for variant, counts in rows.items():
+            if any(counts.values()):
+                lines.append(f"| {variant} | " + " | ".join(str(counts[c]) for c in columns) + " |")
+        blocks.append("\n".join(lines))
+    return "\n\n".join(blocks)
 
 
 def replace_results_block(text: str, table: str) -> str:
@@ -62,6 +89,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("paths", nargs="+", type=Path, help="trial log CSV files or directories")
     parser.add_argument("--readme", type=Path, help="update the results block in this file")
+    parser.add_argument(
+        "--confusion", action="store_true", help="also print a confusion table per policy"
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -73,6 +103,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"Updated {args.readme}")
         else:
             print(table)
+        if args.confusion:
+            print()
+            print(confusion_tables(trials))
     except (TrialLogError, ValueError, FileNotFoundError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
