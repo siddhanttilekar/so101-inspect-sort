@@ -17,9 +17,10 @@ mkdir -p "$PROJ_DATA"/{hf_home,uv_cache,uv_python,torch_home,cache,outputs,logs}
 if [[ ! -x "$VENV/bin/python" ]]; then
   uv venv --python 3.12 "$VENV"
 fi
-# The "training" extra adds the dataset tools (datasets, PyAV) that the base package leaves out.
+# Extras: "training" adds the dataset tools (datasets, PyAV) that the base package leaves
+# out; "smolvla" adds the vision-language model dependencies.
 uv pip install --python "$VENV/bin/python" --torch-backend="$TORCH_BACKEND" \
-  "lerobot[training]==${LEROBOT_VERSION}"
+  "lerobot[training,smolvla]==${LEROBOT_VERSION}"
 
 "$VENV/bin/python" - <<'PY'
 import importlib.metadata as md
