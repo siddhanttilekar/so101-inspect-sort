@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Slurm job: train ACT on one A100. Submit with submit_train_act.sh, not directly.
+# Slurm job: train ACT on one A100. Submit with submit.sh, not directly.
 #SBATCH --job-name=act-train
 #SBATCH --partition=a100
 #SBATCH --gres=gpu:a100:1
