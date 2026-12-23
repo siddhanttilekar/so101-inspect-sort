@@ -78,5 +78,19 @@ Each episode:
 2. **Demonstration:** move above the part, pause about one second so the wrist camera sees it,
    grasp the base, place the part in its target bin, return to the rest pose.
 
+During recording, the right arrow key ends an episode early, the left arrow key discards it and
+records it again, and Esc stops the session. An interrupted session continues with
+`RESUME=1 ./scripts/record.sh <name> <remaining>`; the next episode keeps the next schedule row.
+
+After every session, check the dataset against its schedule:
+
+```bash
+uv run inspect-sort-check-dataset <user>/so101-inspect-sort-train_v1 --schedule schedules/train_v1.csv \
+    --task "Inspect the part and place it in the matching bin"
+```
+
+It lists every episode with its planned part and duration, names the next scheduled episode, and
+flags episodes that are very short (ended by mistake) or reached the time limit (possibly cut off).
+
 If an episode has to be discarded after recording, the schedule row must be removed with it so
 that indices stay aligned.
