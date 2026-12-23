@@ -103,6 +103,22 @@ def write_schedule(episodes: Sequence[Episode], path: Path) -> None:
             writer.writerow([e.episode, e.variant, e.part_id, e.position])
 
 
+def read_schedule(path: Path) -> list[Episode]:
+    """Read a schedule CSV written by write_schedule."""
+    with path.open(newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        missing = set(COLUMNS) - set(reader.fieldnames or ())
+        if missing:
+            raise ScheduleError(f"{path}: missing columns {sorted(missing)}")
+        episodes = [
+            Episode(int(row["episode"]), Variant(row["variant"]), row["part_id"], row["position"])
+            for row in reader
+        ]
+    if [e.episode for e in episodes] != list(range(len(episodes))):
+        raise ScheduleError(f"{path}: episodes must be numbered 0, 1, 2, ... in order")
+    return episodes
+
+
 def write_trial_log_template(episodes: Sequence[Episode], policy: str, path: Path) -> None:
     """Trial log with the schedule filled in; grasped and placed_in are left to fill by hand."""
     path.parent.mkdir(parents=True, exist_ok=True)
