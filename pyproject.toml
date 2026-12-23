@@ -6,9 +6,10 @@ readme = "README.md"
 license = "MIT"
 authors = [{ name = "Siddhant Tilekar" }]
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["pyarrow>=17"]
 
 [project.scripts]
+inspect-sort-check-dataset = "so101_inspect_sort.dataset_check:main"
 inspect-sort-report = "so101_inspect_sort.report:main"
 inspect-sort-schedule = "so101_inspect_sort.schedule:main"
 
@@ -52,6 +53,11 @@ strict = true
 module = "tests.*"
 disallow_untyped_defs = false
 disallow_incomplete_defs = false
+
+[[tool.mypy.overrides]]
+# pyarrow ships without type information.
+module = "pyarrow.*"
+ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 # matplotlib's 3D toolkit ships without type information.
