@@ -18,7 +18,7 @@ its defect type. A fourth bin takes defects the system cannot classify, for manu
   and missing tab (in the training data), and a chipped corner that is **held out** to test
   how the system handles a defect it has never seen.
 - Two cameras: an overview camera above the station and a wrist camera on the gripper.
-- Balanced, shuffled recording and evaluation schedules tie every episode to its label.
+- Balanced recording and shuffled evaluation schedules tie every episode to its label.
 
 Details: [`docs/task.md`](docs/task.md).
 

@@ -20,7 +20,7 @@ WRIST_CAM=/dev/v4l/by-id/usb-Generic_USB_HD_Camera_200910120001-video-index0
 # Overview camera: RealSense D415 used as a plain V4L2 camera (it is on USB 2, so the
 # intelrealsense driver fails). Use the RGB interface (:1.3) via by-path; the by-id
 # "video-index0" link can point at the depth stream. Re-check if the USB port changes.
-TOP_CAM=/dev/v4l/by-path/pci-0000:00:14.0-usb-0:2.2:1.3-video-index0
+TOP_CAM=/dev/v4l/by-path/pci-0000:00:14.0-usb-0:2:1.3-video-index0
 
 CAMERAS="{ wrist: {type: opencv, index_or_path: ${WRIST_CAM}, width: 640, height: 480, fps: 30, warmup_s: 5}, top: {type: opencv, index_or_path: ${TOP_CAM}, width: 640, height: 480, fps: 15, warmup_s: 5}}"
 
