@@ -9,6 +9,8 @@ set -euo pipefail
 source "$(dirname "$0")/config.sh"
 NAME="${1:?dataset name, e.g. so101-inspect-sort-train_v1}"
 EPISODES="${2:-5}"
+# Resuming needs an explicit folder; this is also LeRobot's default location.
+ROOT="${HF_LEROBOT_HOME:-${HF_HOME:-$HOME/.cache/huggingface}/lerobot}/${HF_USER}/${NAME}"
 RESUME_FLAG=()
 if [[ "${RESUME:-0}" == 1 ]]; then
   RESUME_FLAG=(--resume=true)
@@ -19,7 +21,7 @@ lerobot-record \
   --robot.cameras="$CAMERAS" \
   --teleop.type=so101_leader --teleop.port="$LEADER_PORT" --teleop.id="$LEADER_ID" \
   --display_data=true \
-  --dataset.repo_id="${HF_USER}/${NAME}" --dataset.no_stamp=true \
+  --dataset.repo_id="${HF_USER}/${NAME}" --dataset.root="$ROOT" --dataset.no_stamp=true \
   --dataset.num_episodes="$EPISODES" \
   --dataset.episode_time_s=25 --dataset.reset_time_s=15 \
   --dataset.single_task="$TASK" \
