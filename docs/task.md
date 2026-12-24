@@ -94,5 +94,23 @@ uv run inspect-sort-check-dataset <user>/so101-inspect-sort-train_v1 --schedule 
 It lists every episode with its planned part and duration, names the next scheduled episode, and
 flags episodes that are very short (ended by mistake) or reached the time limit (possibly cut off).
 
+### Masking the operator's side
+
+The leader arm and the operator's hand are visible at the right edge of the overview image.
+They move with the demonstrated action and are missing during a rollout, so a policy must not
+learn from them. Training uses a copy of the dataset with that rectangle (`TOP_MASK` in
+[`scripts/config.sh`](../scripts/config.sh)) painted black; the recording itself stays unchanged:
+
+```bash
+D=~/.cache/huggingface/lerobot/<user>
+uv run inspect-sort-mask-dataset $D/so101-inspect-sort-train_v1 $D/so101-inspect-sort-train_v1_masked \
+    --box 584,190,640,480
+./scripts/push_dataset.sh so101-inspect-sort-train_v1_masked
+```
+
+The rollout scripts hide the same rectangle in the live image with the camera plugin in
+[`plugins/`](../plugins/lerobot_camera_masked_opencv). The follower arm crosses the area on its
+way to the `nok_tab` and `review` bins; the gripper stays almost entirely visible.
+
 If an episode has to be discarded after recording, the schedule row must be removed with it so
 that indices stay aligned.

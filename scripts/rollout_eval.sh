@@ -14,7 +14,7 @@ lerobot-rollout \
   --policy.path="$POLICY" \
   --robot.type=so101_follower --robot.port="$FOLLOWER_PORT" --robot.id="$FOLLOWER_ID" \
   --robot.max_relative_target="$MAX_RELATIVE_TARGET" \
-  --robot.cameras="$CAMERAS" \
+  --robot.cameras="$ROLLOUT_CAMERAS" \
   --dataset.repo_id="${HF_USER}/${EVAL_NAME}" \
   --dataset.num_episodes="$TRIALS" --dataset.episode_time_s=30 --dataset.reset_time_s=15 \
   --dataset.single_task="$TASK" --dataset.private=true

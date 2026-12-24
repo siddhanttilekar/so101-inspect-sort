@@ -6,10 +6,11 @@ readme = "README.md"
 license = "MIT"
 authors = [{ name = "Siddhant Tilekar" }]
 requires-python = ">=3.11"
-dependencies = ["pyarrow>=17"]
+dependencies = ["av>=15", "numpy>=2", "pyarrow>=17"]
 
 [project.scripts]
 inspect-sort-check-dataset = "so101_inspect_sort.dataset_check:main"
+inspect-sort-mask-dataset = "so101_inspect_sort.mask:main"
 inspect-sort-report = "so101_inspect_sort.report:main"
 inspect-sort-schedule = "so101_inspect_sort.schedule:main"
 
