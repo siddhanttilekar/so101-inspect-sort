@@ -1,0 +1,10 @@
+[project]
+name = "lerobot_camera_masked_opencv"
+version = "0.1.0"
+description = "LeRobot camera plugin: OpenCV camera with a rectangle painted black"
+requires-python = ">=3.11"
+dependencies = ["lerobot"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

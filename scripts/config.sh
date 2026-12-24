@@ -24,5 +24,11 @@ TOP_CAM=/dev/v4l/by-path/pci-0000:00:14.0-usb-0:2:1.3-video-index0
 
 CAMERAS="{ wrist: {type: opencv, index_or_path: ${WRIST_CAM}, width: 640, height: 480, fps: 30, warmup_s: 5}, top: {type: opencv, index_or_path: ${TOP_CAM}, width: 640, height: 480, fps: 15, warmup_s: 5}}"
 
+# Area of the overview image with the leader arm and the operator's hand (x0,y0,x1,y1).
+# Painted black in the training data (inspect-sort-mask-dataset) and, with the camera plugin
+# in plugins/, during rollouts. Recordings stay unmasked. Re-check if the camera moves.
+TOP_MASK=584,190,640,480
+ROLLOUT_CAMERAS="${CAMERAS/top: \{type: opencv,/top: {type: masked_opencv, mask: [${TOP_MASK}],}"
+
 # Limit per-step joint motion during policy runs.
 MAX_RELATIVE_TARGET=10

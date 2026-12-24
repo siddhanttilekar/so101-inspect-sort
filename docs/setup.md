@@ -21,7 +21,7 @@ Run `./scripts/check_setup.sh` before every session to confirm all four devices 
   instead. That path depends on the physical USB port: re-check it with
   `ls -l /dev/v4l/by-path/` after moving the cable.
 - `warmup_s: 5` gives both cameras time to settle exposure before recording starts.
-- Keep the leader arm out of both camera views. During teleoperation it moves exactly like
+- Keep the leader arm out of both camera views, or mask it (see [task.md](task.md)). During teleoperation it moves exactly like
   the follower, so a policy can learn to use it as a cue and then fail at deployment, when
   the leader is idle.
 
@@ -30,8 +30,9 @@ Run `./scripts/check_setup.sh` before every session to confirm all four devices 
 - [LeRobot](https://github.com/huggingface/lerobot) 0.7.1 in its own virtual environment
   (Python 3.12, PyTorch with CUDA 12.6). The scripts in `scripts/` call the `lerobot-*`
   commands from that environment.
-- This repository's own tools (evaluation, reporting, tests) need only the Python standard
-  library and are managed separately with [uv](https://docs.astral.sh/uv/).
+- Rollouts need the camera plugin of this repository, installed once in the LeRobot environment:
+  `uv pip install --no-deps -e plugins/lerobot_camera_masked_opencv`
+- This repository's own tools (dataset checks, masking, evaluation, tests) are managed separately with [uv](https://docs.astral.sh/uv/).
 
 ## Safety for policy runs
 

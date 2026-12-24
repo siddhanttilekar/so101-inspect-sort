@@ -43,6 +43,7 @@ _No evaluation runs yet._
 ## Repository layout
 
 ```
+plugins/   LeRobot camera plugin that hides the operator area during rollouts
 scripts/   recording, training and rollout wrappers around the lerobot-* commands
 scripts/hpc/  environment setup and Slurm jobs for cluster training
 src/       task definition, schedules, trial-log metrics, CAD parts
@@ -59,6 +60,7 @@ Hardware and environment details: [`docs/setup.md`](docs/setup.md). Robot script
 ./scripts/check_setup.sh                            # confirm arms and cameras are connected
 ./scripts/record.sh so101-inspect-sort-train_v1 90  # record demonstrations (schedules/train_v1.csv)
 uv run inspect-sort-check-dataset <user>/so101-inspect-sort-train_v1 --schedule schedules/train_v1.csv
+uv run inspect-sort-mask-dataset <folder> <folder>_masked --box 584,190,640,480  # hide the leader arm (docs/task.md)
 ./scripts/train_act.sh <user>/<dataset_id> act_v1   # train ACT
 ./scripts/rollout_eval.sh <policy> eval_act_v1 20   # evaluation trials, then log results/eval_act_v1.csv
 uv run inspect-sort-report results/ --readme README.md
