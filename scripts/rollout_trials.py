@@ -1,8 +1,11 @@
-"""Run ``lerobot-rollout`` with protection against stray key presses between trials.
+"""Run ``lerobot-rollout`` with two changes for evaluation trials.
 
 LeRobot keeps a right-arrow press that arrives between two phases and applies it to the next one.
 The next trial then ends with zero frames and the whole session stops with an error. Here a
 right-arrow press in the first seconds of a trial or a reset pause is ignored.
+
+LeRobot also leaves the arm where it is after the last trial until the videos are saved and
+uploaded. Here the arm returns to its start position directly after every trial.
 """
 
 import time
@@ -12,6 +15,7 @@ from lerobot.rollout.strategies.episodic import EpisodicStrategy
 from lerobot.scripts.lerobot_rollout import main
 
 IGNORE_S = 2.0
+RETURN_S = 2.0
 
 
 class GuardedEvents(dict[str, bool]):
@@ -44,7 +48,18 @@ def guard(name: str) -> None:
     setattr(EpisodicStrategy, name, wrapper)
 
 
+def return_after_trial() -> None:
+    original = EpisodicStrategy._policy_loop
+
+    def wrapper(self: EpisodicStrategy, *args: Any, **kwargs: Any) -> None:
+        original(self, *args, **kwargs)
+        self.return_to_initial_position(kwargs["ctx"].hardware, duration_s=RETURN_S)
+
+    EpisodicStrategy._policy_loop = wrapper
+
+
 if __name__ == "__main__":
     guard("_policy_loop")
     guard("_reset_loop")
+    return_after_trial()
     main()
