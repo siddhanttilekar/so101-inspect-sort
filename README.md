@@ -6,7 +6,13 @@
 Vision-based inspection and sorting with a low-cost SO-101 robot arm and [LeRobot](https://github.com/huggingface/lerobot).
 The arm looks at a part, decides whether it is good or defective, and places it in the matching bin.
 
-**Status:** work in progress. The repository, scripts and evaluation tooling are in place; data collection is next.
+**Status:** two ACT policies are trained and tested on the real robot. The better one sorts
+**24 of 25** parts into the correct bin. SmolVLA and the modular pipeline are next.
+
+![Same trial with both policies: a good part with its tab turned](docs/media/act_v1_vs_v2.gif)
+
+*Same trial, both policies: a good part with its tab turned to the side (1.5x speed). Model 1 sorts it
+as defective, model 2 places it in the bin for good parts.*
 
 ## Task
 
@@ -30,15 +36,43 @@ Details: [`docs/task.md`](docs/task.md).
 3. **Modular**: an anomaly detector trained on images of good parts only decides, and SmolVLA
    places the part in the bin it is told.
 
-All three run the same 30-trial evaluation schedule.
+All three run the same test trials.
 
 ## Results
 
-Evaluation protocol and metric definitions: [`docs/evaluation.md`](docs/evaluation.md).
+Both ACT policies ran the same 25 trials on the real robot, with the same settings.
+
+| | Model 1 (`act_v1`) | Model 2 (`act_v2`) |
+|---|---:|---:|
+| Demonstrations | 90 | 170 |
+| Tab direction in the demonstrations | facing the wall | all directions |
+| Training steps (batch 8) | 100,000 | 180,000 |
+| **Correct bin, tab facing the wall** | 7/15 | **15/15** |
+| **Correct bin, tab turned** | 1/10 | **9/10** |
+| Part gripped | 14/25 | 25/25 |
+| Part placed in a wrong bin | 2/25 | 0/25 |
+
+- **Model 1 mostly failed at the grasp.** In the wrist camera, the arm stopped short of the part
+  before closing the gripper, and the part slipped away.
+- **Model 1 did not generalise to turned parts.** It placed two good parts in the bin for a
+  missing tab. The second set of demonstrations adds the other directions.
+- **The only failure of model 2** was a part that it gripped but did not release.
+- **Limits:** 25 trials per policy, five fixed start positions, one station and lighting. The two
+  policies differ in data and in training steps, so the gain cannot be assigned to one of them.
+  The held-out chipped corner has not been tested yet.
+
+Generated from the trial logs in [`results/`](results) (`wall` and `turned` are the two parts of the test):
 
 <!-- results:start -->
-_No evaluation runs yet._
+| Policy | Trials | Grasp | Sorted correctly (seen) | Exact bin (seen) | Unseen defect rejected | Unseen defect to review |
+|---|---:|---:|---:|---:|---:|---:|
+| act_v1_turned | 10 | 5/10 (50%) | **1/10 (10%)** | 1/10 (10%) | **–** | – |
+| act_v1_wall | 15 | 9/15 (60%) | **7/15 (47%)** | 7/15 (47%) | **–** | – |
+| act_v2_turned | 10 | 10/10 (100%) | **9/10 (90%)** | 9/10 (90%) | **–** | – |
+| act_v2_wall | 15 | 15/15 (100%) | **15/15 (100%)** | 15/15 (100%) | **–** | – |
 <!-- results:end -->
+
+Protocol and metric definitions: [`docs/evaluation.md`](docs/evaluation.md).
 
 ## Repository layout
 
@@ -47,7 +81,8 @@ plugins/   LeRobot camera plugin that hides the operator area during rollouts
 scripts/   recording, training and rollout wrappers around the lerobot-* commands
 scripts/hpc/  environment setup and Slurm jobs for cluster training
 src/       task definition, schedules, trial-log metrics, CAD parts
-schedules/ recording and evaluation schedules
+schedules/ recording and test schedules
+results/   one row per robot trial
 tests/     unit tests (run in CI, no robot required)
 docs/      hardware setup and evaluation protocol
 ```
@@ -62,7 +97,7 @@ Hardware and environment details: [`docs/setup.md`](docs/setup.md). Robot script
 uv run inspect-sort-check-dataset <user>/so101-inspect-sort-train_v1 --schedule schedules/train_v1.csv
 uv run inspect-sort-mask-dataset <folder> <folder>_masked --box 584,190,640,480  # hide the leader arm (docs/task.md)
 ./scripts/train_act.sh <user>/<dataset_id> act_v1   # train ACT
-./scripts/rollout_eval.sh <policy> eval_act_v1 20   # evaluation trials, then log results/eval_act_v1.csv
+./scripts/rollout_eval.sh <policy> act_v1_wall 15   # test trials, then log results/act_v1_wall.csv
 uv run inspect-sort-report results/ --readme README.md
 ```
 

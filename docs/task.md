@@ -62,16 +62,17 @@ separate inspection step.
 
 Schedules in [`schedules/`](../schedules) give, for every episode, the variant, the part
 number and the start position, balanced over positions. Training demonstrations are recorded in
-blocks of ten per variant, repeated three times; evaluation trials are shuffled
-(`inspect-sort-schedule`). The row number equals LeRobot's episode index, which ties every
+blocks of ten per variant, repeated three times; test trials are shuffled. The row number equals LeRobot's episode index, which ties every
 recorded episode to its label.
 
 | Schedule | Episodes | Content |
 |---|---:|---|
 | `train_v1.csv` | 90 | 30 good, 30 missing hole, 30 missing tab, into `ok`, `nok_hole`, `nok_tab`, tab facing the wall |
 | `turned_v1.csv` | 80 | 30 good and 30 missing hole with the tab left, right or towards the robot, 20 missing tab in any direction |
-| `review_v1.csv` | 15 | 5 of each seen variant, placed in `review` (only for the instruction-following policy) |
-| `eval_v1.csv` | 30 | 15 good, 5 missing hole, 5 missing tab, 5 chipped corner |
+| `review_v1.csv` | 45 | 15 of each seen variant, placed in `review` (only for the instruction-following policy) |
+| `test_wall_v1.csv` | 15 | Test: 5 of each seen variant, tab facing the wall |
+| `test_turned_v1.csv` | 10 | Test: 5 good and 5 missing hole, tab left, right or towards the robot |
+| `test_chipped_v1.csv` | 5 | Test: the held-out chipped corner |
 
 Each episode:
 

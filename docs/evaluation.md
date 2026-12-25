@@ -2,22 +2,28 @@
 
 ## Trials
 
-- Every policy runs the same evaluation schedule ([`schedules/eval_v1.csv`](../schedules/eval_v1.csv)):
-  30 trials, 15 good parts, 5 of each known defect and 5 of the held-out chipped-corner defect,
-  spread over the five start positions of the infeed zone.
-- A trial starts with the arm in its rest pose and one part at the scheduled position. It ends
-  when the part is released or after 30 s.
-- Run trials with `./scripts/rollout_eval.sh`, which also records both camera views so any
-  trial can be reviewed afterwards.
+- Every policy runs the same 30 trials, in three parts:
+
+  | Schedule | Trials | Content |
+  |---|---:|---|
+  | [`test_wall_v1.csv`](../schedules/test_wall_v1.csv) | 15 | 5 good, 5 missing hole, 5 missing tab; tab facing the wall |
+  | [`test_turned_v1.csv`](../schedules/test_turned_v1.csv) | 10 | 5 good, 5 missing hole; tab left, right or towards the robot |
+  | [`test_chipped_v1.csv`](../schedules/test_chipped_v1.csv) | 5 | Held-out chipped corner |
+
+- A trial starts with the arm in its rest pose and one part at the scheduled position. It lasts
+  at most 20 s (the longest demonstration of the first set took 17.6 s). The first bin the part
+  is released into counts, and failed trials are not repeated.
+- Run trials with `./scripts/rollout_eval.sh`, which records both camera views. The outcome of
+  every trial and the actual start position of the part are checked in the recording.
 
 ## Outcomes
 
-Generate a trial log with the schedule already filled in, then fill in `grasped` and
-`placed_in` after each trial:
+Results are logged in [`results/`](../results), one row per trial. A new schedule can be
+generated together with an empty trial log:
 
 ```bash
 uv run inspect-sort-schedule --good 15 --missing-hole 5 --missing-tab 5 --chipped-corner 5 \
-    --seed 2 --out schedules/eval_v1.csv --trial-log results/eval_act_v1.csv --policy act_v1
+    --seed 2 --out schedules/mixed.csv --trial-log results/act_v2_mixed.csv --policy act_v2
 ```
 
 ```csv

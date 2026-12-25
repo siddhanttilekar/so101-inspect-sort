@@ -1,0 +1,11 @@
+policy,trial,variant,part_id,position,grasped,placed_in,notes
+act_v2_turned,1,good,,P2,yes,ok,tab right
+act_v2_turned,2,missing_hole,,P5,yes,none,tab left; not released
+act_v2_turned,3,missing_hole,,P3,yes,nok_hole,tab right
+act_v2_turned,4,good,,P1,yes,ok,tab left
+act_v2_turned,5,good,,P3,yes,ok,tab towards the arm
+act_v2_turned,6,missing_hole,,P2,yes,nok_hole,tab left
+act_v2_turned,7,good,,P5,yes,ok,tab right
+act_v2_turned,8,good,,P4,yes,ok,tab left
+act_v2_turned,9,missing_hole,,P1,yes,nok_hole,tab towards the arm
+act_v2_turned,10,missing_hole,,P4,yes,nok_hole,tab towards the arm

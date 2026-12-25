@@ -1,0 +1,16 @@
+policy,trial,variant,part_id,position,grasped,placed_in,notes
+act_v1_wall,1,good,,P2,yes,ok,
+act_v1_wall,2,missing_tab,,P3,yes,nok_tab,
+act_v1_wall,3,missing_hole,,P5,no,none,gripper closed too early and the part slipped away
+act_v1_wall,4,missing_tab,,P4,no,none,gripper closed too early and the part slipped away; empty arm moved to the nok_tab bin
+act_v1_wall,5,missing_hole,,P1,yes,nok_hole,
+act_v1_wall,6,good,,P5,yes,none,carried towards the ok bin but not released
+act_v1_wall,7,missing_hole,,P3,yes,nok_hole,
+act_v1_wall,8,good,,P1,no,none,gripper closed too early and the part slipped away
+act_v1_wall,9,missing_hole,,P2,yes,nok_hole,
+act_v1_wall,10,good,,P3,yes,none,reached the ok bin but did not release
+act_v1_wall,11,missing_tab,,P1,yes,nok_tab,
+act_v1_wall,12,good,,P4,no,none,gripper closed too early and the part slipped away
+act_v1_wall,13,missing_tab,,P5,no,none,gripper closed too early and the part slipped away
+act_v1_wall,14,missing_hole,,P4,yes,nok_hole,
+act_v1_wall,15,missing_tab,,P2,no,none,gripper closed too early and the part slipped away
