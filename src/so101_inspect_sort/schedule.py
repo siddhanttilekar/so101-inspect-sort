@@ -8,7 +8,7 @@ Usage:
     inspect-sort-schedule --good 30 --missing-hole 30 --missing-tab 30 --seed 1 \\
         --out schedules/train_v1.csv
     inspect-sort-schedule --good 15 --missing-hole 5 --missing-tab 5 --chipped-corner 5 \\
-        --seed 2 --out schedules/eval_v1.csv --trial-log results/eval_act_v1.csv --policy act_v1
+        --seed 2 --out schedules/mixed.csv --trial-log results/act_v2_mixed.csv --policy act_v2
 """
 
 from __future__ import annotations

@@ -1,0 +1,11 @@
+policy,trial,variant,part_id,position,grasped,placed_in,notes
+act_v1_turned,1,good,,P2,yes,nok_tab,tab right; sorted as tab missing
+act_v1_turned,2,missing_hole,,P5,no,none,tab left; gripper closed too early
+act_v1_turned,3,missing_hole,,P3,yes,nok_hole,tab right
+act_v1_turned,4,good,,P1,no,none,tab left; gripper closed too early
+act_v1_turned,5,good,,P3,yes,nok_tab,tab towards the arm; sorted as tab missing
+act_v1_turned,6,missing_hole,,P2,yes,none,tab left; not released
+act_v1_turned,7,good,,P5,no,none,tab right; gripper closed too early
+act_v1_turned,8,good,,P4,yes,none,tab left; carried towards the nok_tab bin and later dropped on the table
+act_v1_turned,9,missing_hole,,P1,no,none,tab towards the arm; gripper closed too early
+act_v1_turned,10,missing_hole,,P4,no,none,tab towards the arm; gripper closed too early

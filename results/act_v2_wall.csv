@@ -1,0 +1,16 @@
+policy,trial,variant,part_id,position,grasped,placed_in,notes
+act_v2_wall,1,good,,P2,yes,ok,
+act_v2_wall,2,missing_tab,,P3,yes,nok_tab,
+act_v2_wall,3,missing_hole,,P5,yes,nok_hole,
+act_v2_wall,4,missing_tab,,P4,yes,nok_tab,
+act_v2_wall,5,missing_hole,,P1,yes,nok_hole,
+act_v2_wall,6,good,,P5,yes,ok,released on the second approach to the bin after 18 s
+act_v2_wall,7,missing_hole,,P3,yes,nok_hole,
+act_v2_wall,8,good,,P1,yes,ok,
+act_v2_wall,9,missing_hole,,P2,yes,nok_hole,
+act_v2_wall,10,good,,P3,yes,ok,
+act_v2_wall,11,missing_tab,,P1,yes,nok_tab,
+act_v2_wall,12,good,,P4,yes,ok,
+act_v2_wall,13,missing_tab,,P5,yes,nok_tab,recorded separately (skipped in the first run)
+act_v2_wall,14,missing_hole,,P4,yes,nok_hole,recorded as episode 13
+act_v2_wall,15,missing_tab,,P2,yes,nok_tab,recorded as episode 14
