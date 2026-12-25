@@ -1,0 +1,11 @@
+trial,variant,position,tab_direction
+1,good,P2,right
+2,missing_hole,P5,left
+3,missing_hole,P3,right
+4,good,P1,left
+5,good,P3,robot
+6,missing_hole,P2,left
+7,good,P5,right
+8,good,P4,left
+9,missing_hole,P1,robot
+10,missing_hole,P4,robot
