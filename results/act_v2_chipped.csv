@@ -1,0 +1,6 @@
+policy,trial,variant,part_id,position,grasped,placed_in,notes
+act_v2_chipped,1,chipped_corner,,P2,yes,none,carried towards the ok bin; later dropped on the table
+act_v2_chipped,2,chipped_corner,,P4,yes,ok,
+act_v2_chipped,3,chipped_corner,,P1,yes,ok,
+act_v2_chipped,4,chipped_corner,,P5,yes,none,carried towards the ok bin; not released
+act_v2_chipped,5,chipped_corner,,P3,yes,ok,

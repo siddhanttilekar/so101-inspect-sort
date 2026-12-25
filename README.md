@@ -7,7 +7,8 @@ Vision-based inspection and sorting with a low-cost SO-101 robot arm and [LeRobo
 The arm looks at a part, decides whether it is good or defective, and places it in the matching bin.
 
 **Status:** two ACT policies are trained and tested on the real robot. The better one sorts
-**24 of 25** parts into the correct bin. SmolVLA and the modular pipeline are next.
+**24 of 25** parts with known variants into the correct bin, but it does not recognise a defect it
+has never seen. SmolVLA and the modular pipeline are next.
 
 ![Same trial with both policies: a good part with its tab turned](docs/media/act_v1_vs_v2.gif)
 
@@ -57,17 +58,22 @@ Both ACT policies ran the same 25 trials on the real robot, with the same settin
 - **Model 1 did not generalise to turned parts.** It placed two good parts in the bin for a
   missing tab. The second set of demonstrations adds the other directions.
 - **The only failure of model 2** was a part that it gripped but did not release.
+- **Model 2 does not detect an unknown defect.** Of five parts with the held-out chipped corner,
+  three ended in the bin for good parts and none in a reject bin; the other two were carried
+  towards the good bin but not released into it. An end-to-end policy has no way to report an
+  unknown defect, which is the reason for the modular approach.
 - **Limits:** 25 trials per policy, five fixed start positions, one station and lighting. The two
   policies differ in data and in training steps, so the gain cannot be assigned to one of them.
-  The held-out chipped corner has not been tested yet.
 
-Generated from the trial logs in [`results/`](results) (`wall` and `turned` are the two parts of the test):
+Generated from the trial logs in [`results/`](results) (`wall`, `turned` and `chipped` are
+the parts of the test):
 
 <!-- results:start -->
 | Policy | Trials | Grasp | Sorted correctly (seen) | Exact bin (seen) | Unseen defect rejected | Unseen defect to review |
 |---|---:|---:|---:|---:|---:|---:|
 | act_v1_turned | 10 | 5/10 (50%) | **1/10 (10%)** | 1/10 (10%) | **–** | – |
 | act_v1_wall | 15 | 9/15 (60%) | **7/15 (47%)** | 7/15 (47%) | **–** | – |
+| act_v2_chipped | 5 | 5/5 (100%) | **–** | – | **0/5 (0%)** | 0/5 (0%) |
 | act_v2_turned | 10 | 10/10 (100%) | **9/10 (90%)** | 9/10 (90%) | **–** | – |
 | act_v2_wall | 15 | 15/15 (100%) | **15/15 (100%)** | 15/15 (100%) | **–** | – |
 <!-- results:end -->
