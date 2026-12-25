@@ -113,5 +113,15 @@ The rollout scripts hide the same rectangle in the live image with the camera pl
 [`plugins/`](../plugins/lerobot_camera_masked_opencv). The follower arm crosses the area on its
 way to the `nok_tab` and `review` bins; the gripper stays almost entirely visible.
 
+### Instructions that name the bin
+
+The modular approach needs a policy that goes to the bin it is told. `scripts/make_instruction_dataset.py`
+merges the three masked datasets (215 episodes) and gives each bin its own instruction, for example
+"Pick up the part and place it in the metal bowl". The instruction names the bin, never the defect:
+
+```bash
+python scripts/make_instruction_dataset.py <user> so101-inspect-sort-instruct_v1
+```
+
 If an episode has to be discarded after recording, the schedule row must be removed with it so
 that indices stay aligned.

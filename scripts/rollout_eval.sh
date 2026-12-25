@@ -3,6 +3,8 @@
 # Log the outcome of every trial in results/ (see docs/evaluation.md).
 # Usage: ./scripts/rollout_eval.sh <policy_path_or_hub_id> <name> [num_trials]
 # The dataset is stored as rollout_<name>; LeRobot requires this prefix.
+# PLAN_STEPS=30 ./scripts/rollout_eval.sh ... follows only the first 30 steps (1 s) of each plan
+# before looking at the cameras again (default: the value stored with the policy).
 # Keys: right arrow = end the trial or the reset pause, left arrow = repeat, Esc = stop.
 set -euo pipefail
 # shellcheck source=config.sh
@@ -10,6 +12,10 @@ source "$(dirname "$0")/config.sh"
 POLICY="${1:?policy path or hub id}"
 NAME="rollout_${2:?name, e.g. act_v1_wall}"
 TRIALS="${3:-15}"
+PLAN=()
+if [[ -n "${PLAN_STEPS:-}" ]]; then
+  PLAN=(--policy.n_action_steps="$PLAN_STEPS")
+fi
 ROOT="${HF_LEROBOT_HOME:-${HF_HOME:-$HOME/.cache/huggingface}/lerobot}/${HF_USER}/${NAME}"
 
 if [[ -e "$ROOT" ]]; then
@@ -21,7 +27,7 @@ fi
 # policy starts again on an empty table.
 python "$(dirname "$0")/rollout_trials.py" \
   --strategy.type=episodic \
-  --policy.path="$POLICY" \
+  --policy.path="$POLICY" "${PLAN[@]}" \
   --robot.type=so101_follower --robot.port="$FOLLOWER_PORT" --robot.id="$FOLLOWER_ID" \
   --robot.max_relative_target="$MAX_RELATIVE_TARGET" \
   --robot.cameras="$ROLLOUT_CAMERAS" \
