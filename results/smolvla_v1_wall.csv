@@ -1,0 +1,16 @@
+policy,trial,variant,part_id,position,grasped,placed_in,notes
+smolvla_v1_wall,1,good,,P2,yes,ok,
+smolvla_v1_wall,2,missing_tab,,P3,yes,nok_tab,
+smolvla_v1_wall,3,missing_hole,,P5,no,none,arm stayed at its start position
+smolvla_v1_wall,4,missing_tab,,P4,yes,nok_tab,
+smolvla_v1_wall,5,missing_hole,,P1,yes,nok_hole,started after 5.6 s
+smolvla_v1_wall,6,good,,P5,no,none,arm lifted several times and went back without reaching the part
+smolvla_v1_wall,7,missing_hole,,P3,yes,nok_hole,
+smolvla_v1_wall,8,good,,P1,no,none,arm stayed at its start position
+smolvla_v1_wall,9,missing_hole,,P2,yes,nok_hole,gripped after several attempts
+smolvla_v1_wall,10,good,,P3,yes,ok,
+smolvla_v1_wall,11,missing_tab,,P1,no,none,arm lifted once and went back without reaching the part
+smolvla_v1_wall,12,good,,P4,yes,ok,
+smolvla_v1_wall,13,missing_tab,,P5,yes,nok_tab,started after 7.5 s
+smolvla_v1_wall,14,missing_hole,,P4,yes,nok_hole,
+smolvla_v1_wall,15,missing_tab,,P2,yes,nok_tab,
