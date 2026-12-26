@@ -32,3 +32,16 @@ ROLLOUT_CAMERAS="${CAMERAS/top: \{type: opencv,/top: {type: masked_opencv, mask:
 
 # Limit per-step joint motion during policy runs.
 MAX_RELATIVE_TARGET=10
+
+# Extra flags for a policy: SmolVLA was trained with its own camera names (see
+# scripts/hpc/train_smolvla_job.sh). PLAN_STEPS sets how many steps of each plan are followed
+# before the policy looks at the cameras again (30 steps = 1 s; default: stored with the policy).
+policy_flags() {
+  POLICY_FLAGS=()
+  if grep -q '"type": "smolvla"' "$1/config.json" 2>/dev/null; then
+    POLICY_FLAGS+=('--rename_map={"observation.images.top":"observation.images.camera1","observation.images.wrist":"observation.images.camera2"}')
+  fi
+  if [[ -n "${PLAN_STEPS:-}" ]]; then
+    POLICY_FLAGS+=("--policy.n_action_steps=$PLAN_STEPS")
+  fi
+}

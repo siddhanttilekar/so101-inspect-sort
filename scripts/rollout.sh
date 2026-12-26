@@ -7,10 +7,11 @@ set -euo pipefail
 source "$(dirname "$0")/config.sh"
 POLICY="${1:?policy path or hub id}"
 DURATION="${2:-30}"
+policy_flags "$POLICY"
 
 lerobot-rollout \
   --strategy.type=base \
-  --policy.path="$POLICY" \
+  --policy.path="$POLICY" "${POLICY_FLAGS[@]}" \
   --robot.type=so101_follower --robot.port="$FOLLOWER_PORT" --robot.id="$FOLLOWER_ID" \
   --robot.max_relative_target="$MAX_RELATIVE_TARGET" \
   --robot.cameras="$ROLLOUT_CAMERAS" \
