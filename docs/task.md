@@ -125,3 +125,17 @@ python scripts/make_instruction_dataset.py <user> so101-inspect-sort-instruct_v1
 
 If an episode has to be discarded after recording, the schedule row must be removed with it so
 that indices stay aligned.
+
+## Pauses in the demonstrations
+
+The operator waits before the first motion and after the last one. In the recordings the arm rests
+in 35% of the frames, and a policy copies these pauses. `scripts/trim_dataset.py` makes a copy in
+which each episode starts 5 frames before the arm is commanded to move by more than 4 degrees and
+ends 15 frames after the last such motion. The videos are copied unchanged.
+
+```bash
+python scripts/trim_dataset.py <user> so101-inspect-sort-train_v2_masked so101-inspect-sort-train_v3_masked
+python scripts/trim_dataset.py <user> so101-inspect-sort-instruct_v1 so101-inspect-sort-instruct_v2
+```
+
+This removes 24% of the frames; 15% still show the arm at rest.

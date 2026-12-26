@@ -6,9 +6,9 @@
 Vision-based inspection and sorting with a low-cost SO-101 robot arm and [LeRobot](https://github.com/huggingface/lerobot).
 The arm looks at a part, decides whether it is good or defective, and places it in the matching bin.
 
-**Status:** two ACT policies are trained and tested on the real robot. The better one sorts
-**24 of 25** parts with known variants into the correct bin, but it does not recognise a defect it
-has never seen. SmolVLA and the modular pipeline are next.
+**Status:** two ACT policies and SmolVLA are trained and tested on the real robot. The best one,
+ACT, sorts **24 of 25** parts with known variants into the correct bin (SmolVLA: 20 of 25), but none
+recognises a defect it has never seen. The modular pipeline is next.
 
 ![Same trial with both policies: a good part with its tab turned](docs/media/act_v1_vs_v2.gif)
 
@@ -41,17 +41,18 @@ All three run the same test trials.
 
 ## Results
 
-Both ACT policies ran the same 25 trials on the real robot, with the same settings.
+All policies ran the same 25 trials on the real robot, plus five parts with an unknown defect.
 
-| | Model 1 (`act_v1`) | Model 2 (`act_v2`) |
-|---|---:|---:|
-| Demonstrations | 90 | 170 |
-| Tab direction in the demonstrations | facing the wall | all directions |
-| Training steps (batch 8) | 100,000 | 180,000 |
-| **Correct bin, tab facing the wall** | 7/15 | **15/15** |
-| **Correct bin, tab turned** | 1/10 | **9/10** |
-| Part gripped | 14/25 | 25/25 |
-| Part placed in a wrong bin | 2/25 | 0/25 |
+| | ACT model 1 (`act_v1`) | ACT model 2 (`act_v2`) | SmolVLA (`smolvla_v1`) |
+|---|---:|---:|---:|
+| Demonstrations | 90 | 170 | 170 |
+| Tab direction in the demonstrations | facing the wall | all directions | all directions |
+| Training steps (batch size) | 100,000 (8) | 180,000 (8) | 20,000 (64) |
+| **Correct bin, tab facing the wall** | 7/15 | **15/15** | 11/15 |
+| **Correct bin, tab turned** | 1/10 | **9/10** | **9/10** |
+| Part gripped | 14/25 | 25/25 | 20/25 |
+| Part placed in a wrong bin | 2/25 | 0/25 | 0/25 |
+| Unknown defect rejected | not tested | 0/5 | 0/5 |
 
 - **Model 1 mostly failed at the grasp.** In the wrist camera, the arm stopped short of the part
   before closing the gripper, and the part slipped away.
@@ -62,8 +63,15 @@ Both ACT policies ran the same 25 trials on the real robot, with the same settin
   three ended in the bin for good parts and none in a reject bin; the other two were carried
   towards the good bin but not released into it. An end-to-end policy has no way to report an
   unknown defect, which is the reason for the modular approach.
+- **SmolVLA sorted every part it gripped correctly, but did not always start.** In four of the
+  15 trials with the tab facing the wall, the arm stayed at its rest position or went back to it.
+  In the demonstrations the arm rests in 35% of the frames, and a SmolVLA plan covers only 1.7 s,
+  so a plan can consist of waiting only. `scripts/trim_dataset.py` removes these pauses; whether
+  this solves the problem is not tested yet.
+- **SmolVLA does not detect an unknown defect either.** It placed all five chipped parts in the
+  bin for good parts.
 - **Limits:** 25 trials per policy, five fixed start positions, one station and lighting. The two
-  policies differ in data and in training steps, so the gain cannot be assigned to one of them.
+  ACT models differ in data and in training steps, so the gain cannot be assigned to one of them.
 
 Generated from the trial logs in [`results/`](results) (`wall`, `turned` and `chipped` are
 the parts of the test):
@@ -76,6 +84,9 @@ the parts of the test):
 | act_v2_chipped | 5 | 5/5 (100%) | **–** | – | **0/5 (0%)** | 0/5 (0%) |
 | act_v2_turned | 10 | 10/10 (100%) | **9/10 (90%)** | 9/10 (90%) | **–** | – |
 | act_v2_wall | 15 | 15/15 (100%) | **15/15 (100%)** | 15/15 (100%) | **–** | – |
+| smolvla_v1_chipped | 5 | 5/5 (100%) | **–** | – | **0/5 (0%)** | 0/5 (0%) |
+| smolvla_v1_turned | 10 | 9/10 (90%) | **9/10 (90%)** | 9/10 (90%) | **–** | – |
+| smolvla_v1_wall | 15 | 11/15 (73%) | **11/15 (73%)** | 11/15 (73%) | **–** | – |
 <!-- results:end -->
 
 Protocol and metric definitions: [`docs/evaluation.md`](docs/evaluation.md).
