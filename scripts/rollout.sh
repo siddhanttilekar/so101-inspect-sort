@@ -8,6 +8,10 @@ source "$(dirname "$0")/config.sh"
 POLICY="${1:?policy path or hub id}"
 DURATION="${2:-30}"
 policy_flags "$POLICY"
+if [[ -n "${BIN:-}" ]]; then
+  TASK="Pick up the part and place it in the $TASK_BIN"
+fi
+echo "Instruction: $TASK"
 
 lerobot-rollout \
   --strategy.type=base \
