@@ -15,6 +15,17 @@ HF_USER="${HF_USER:-$(python -c 'from huggingface_hub import whoami; print(whoam
 # the policy has to infer good vs defective from the images (checked in tests/test_config.py).
 TASK="Inspect the part and place it in the matching bin"
 
+# For policies trained on one instruction per bin (scripts/make_instruction_dataset.py):
+# BIN=yellow|brown|foam|bowl in front of a rollout script names the target bin.
+case "${BIN:-}" in
+  "") ;;
+  yellow) TASK_BIN="yellow box" ;;
+  brown) TASK_BIN="brown box" ;;
+  foam) TASK_BIN="white foam box" ;;
+  bowl) TASK_BIN="metal bowl" ;;
+  *) echo "unknown BIN '$BIN' (use yellow, brown, foam or bowl)" >&2; exit 1 ;;
+esac
+
 # Wrist camera: plain USB webcam (stable by-id path).
 WRIST_CAM=/dev/v4l/by-id/usb-Generic_USB_HD_Camera_200910120001-video-index0
 # Overview camera: RealSense D415 used as a plain V4L2 camera (it is on USB 2, so the

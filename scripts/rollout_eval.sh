@@ -5,6 +5,7 @@
 # The dataset is stored as rollout_<name>; LeRobot requires this prefix.
 # PLAN_STEPS=30 ./scripts/rollout_eval.sh ... follows only the first 30 steps (1 s) of each plan
 # before looking at the cameras again (default: the value stored with the policy).
+# BIN=bowl ./scripts/rollout_eval.sh ... names the target bin in the instruction (see config.sh).
 # Keys: right arrow = end the trial or the reset pause, left arrow = repeat, Esc = stop.
 set -euo pipefail
 # shellcheck source=config.sh
@@ -13,6 +14,10 @@ POLICY="${1:?policy path or hub id}"
 NAME="rollout_${2:?name, e.g. act_v1_wall}"
 TRIALS="${3:-15}"
 policy_flags "$POLICY"
+if [[ -n "${BIN:-}" ]]; then
+  TASK="Pick up the part and place it in the $TASK_BIN"
+fi
+echo "Instruction: $TASK"
 ROOT="${HF_LEROBOT_HOME:-${HF_HOME:-$HOME/.cache/huggingface}/lerobot}/${HF_USER}/${NAME}"
 
 if [[ -e "$ROOT" ]]; then

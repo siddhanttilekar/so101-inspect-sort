@@ -22,3 +22,15 @@ def test_task_is_defined():
 def test_task_does_not_reveal_the_label():
     words = set(re.findall(r"[a-z]+", read_task().lower()))
     assert not words & LABEL_WORDS, f"instruction leaks the label: {words & LABEL_WORDS}"
+
+
+def test_bin_instructions_match_the_training_data():
+    scripts = CONFIG.parent
+    dataset = (scripts / "make_instruction_dataset.py").read_text()
+    trained = set(re.findall(r'"Pick up the part and place it in the ([^"]+)"', dataset))
+    used = set(re.findall(r'TASK_BIN="([^"]+)"', CONFIG.read_text()))
+    assert used == trained
+    assert len(used) == 4
+    for name in ("rollout.sh", "rollout_eval.sh"):
+        text = (scripts / name).read_text()
+        assert 'TASK="Pick up the part and place it in the $TASK_BIN"' in text
