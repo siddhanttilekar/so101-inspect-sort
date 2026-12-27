@@ -8,6 +8,10 @@ source "$(dirname "$0")/config.sh"
 POLICY="${1:?policy path or hub id}"
 DURATION="${2:-30}"
 policy_flags "$POLICY"
+if needs_bin "$POLICY" && [[ -z "${BIN:-}" ]]; then
+  echo "this policy needs the target bin: BIN=yellow|brown|foam|bowl $0 ..." >&2
+  exit 1
+fi
 if [[ -n "${BIN:-}" ]]; then
   TASK="Pick up the part and place it in the $TASK_BIN"
 fi
