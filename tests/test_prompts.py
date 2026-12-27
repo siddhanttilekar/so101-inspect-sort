@@ -9,11 +9,11 @@ ROWS = list(csv.DictReader(SCHEDULE.open(newline="")))
 
 
 def test_schedule_is_balanced() -> None:
-    assert sorted(Counter(row["position"] for row in ROWS).values()) == [11, 11, 11, 12, 12, 12]
+    assert set(Counter(row["position"] for row in ROWS).values()) == {14}
     assert Counter(row["bin"] for row in ROWS) == {
-        "ok": 18,
-        "nok_hole": 18,
-        "nok_tab": 18,
+        "ok": 23,
+        "nok_hole": 23,
+        "nok_tab": 23,
         "review": 15,
     }
     assert len({(row["bin"], row["tab_direction"]) for row in ROWS}) == 4 * 4
@@ -40,4 +40,4 @@ def test_screen_shows_the_whole_round_and_marks_the_part() -> None:
         "->",
         "C1",
     ]
-    assert "METAL BOWL" in screen(ROWS, 45)
+    assert "METAL BOWL" in screen(ROWS, 69)

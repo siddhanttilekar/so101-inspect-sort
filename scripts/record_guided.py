@@ -44,7 +44,8 @@ def say(text: str, play_sounds: bool = True, blocking: bool = False) -> None:
         episode = int(text.rsplit(" ", 1)[1])
         if episode < len(ROWS):
             print(prompts.screen(ROWS, episode), flush=True)
-            speak(f"Recording {ROWS[episode]['position'][0]}.")
+            bowl = " Metal bowl." if ROWS[episode]["bin"] == "review" else ""
+            speak(f"Recording {ROWS[episode]['position'][0]}.{bowl}")
             return
     elif text in ("Reset the environment", "Re-record episode"):
         return  # announced in wait()
