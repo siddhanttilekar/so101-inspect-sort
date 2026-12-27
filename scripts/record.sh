@@ -16,14 +16,25 @@ if [[ "${RESUME:-0}" == 1 ]]; then
   RESUME_FLAG=(--resume=true)
 fi
 
-lerobot-record \
+# If the schedule has rounds with several parts, there is a pause only after each round, and each
+# recording lasts until the right arrow is pressed (scripts/record_guided.py).
+RECORD=(lerobot-record)
+EPISODE_S=25
+SCHEDULE="schedules/${NAME##*-}.csv"
+if [[ -f "$SCHEDULE" ]] && head -n 1 "$SCHEDULE" | grep -q ',round,'; then
+  export SCHEDULE
+  EPISODE_S=90
+  RECORD=(python "$(dirname "$0")/record_guided.py")
+fi
+
+"${RECORD[@]}" \
   --robot.type=so101_follower --robot.port="$FOLLOWER_PORT" --robot.id="$FOLLOWER_ID" \
   --robot.cameras="$CAMERAS" \
   --teleop.type=so101_leader --teleop.port="$LEADER_PORT" --teleop.id="$LEADER_ID" \
   --display_data=true \
   --dataset.repo_id="${HF_USER}/${NAME}" --dataset.root="$ROOT" --dataset.no_stamp=true \
   --dataset.num_episodes="$EPISODES" \
-  --dataset.episode_time_s=25 --dataset.reset_time_s=15 \
+  --dataset.episode_time_s="$EPISODE_S" --dataset.reset_time_s=15 \
   --dataset.single_task="$TASK" \
   --dataset.private=true \
   --dataset.streaming_encoding=true --dataset.encoder_threads=2 \
