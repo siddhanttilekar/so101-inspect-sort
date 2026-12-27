@@ -6,9 +6,16 @@ right-arrow press in the first seconds of a trial or a reset pause is ignored.
 
 LeRobot also leaves the arm where it is after the last trial until the videos are saved and
 uploaded. Here the arm returns to its start position directly after every trial.
+
+If INSPECTOR names a trained inspector (scripts/train_inspector.py), every trial starts with the
+instruction for the review bin. When the gripper closes on the part, the inspector answers and the
+instruction for the matching bin replaces it. The answers are added to the file INSPECTOR_LOG.
 """
 
+import csv
+import os
 import time
+from pathlib import Path
 from typing import Any
 
 from lerobot.rollout.strategies.episodic import EpisodicStrategy
@@ -58,7 +65,45 @@ def return_after_trial() -> None:
     EpisodicStrategy._policy_loop = wrapper
 
 
+def add_inspector(path: str, log: Path) -> None:
+    from inspector import Inspector
+
+    from so101_inspect_sort.inspection import INSTRUCTIONS, UNKNOWN
+
+    inspector = Inspector(path)
+    run_trial = EpisodicStrategy._policy_loop
+    process = EpisodicStrategy._process_observation_and_notify
+
+    def trial(self: EpisodicStrategy, *args: Any, **kwargs: Any) -> None:
+        inspector.reset()
+        inspector.trial = kwargs["dataset"].num_episodes + 1
+        self._require_engine().set_task(INSTRUCTIONS[UNKNOWN])
+        run_trial(self, *args, **kwargs)
+
+    def observe(self: EpisodicStrategy, processors: Any, obs: Any) -> Any:
+        answer = inspector.observe(obs["wrist"], float(obs["gripper.pos"]))
+        if answer is not None:
+            variant, score = answer
+            # The engine drops the rest of the old plan and plans again with the new instruction.
+            self._require_engine().set_task(INSTRUCTIONS[variant])
+            print(f"Inspector, trial {inspector.trial}: {variant}, score {score:.3f}", flush=True)
+            new = not log.exists()
+            with log.open("a", newline="") as f:
+                writer = csv.writer(f, lineterminator="\n")
+                if new:
+                    writer.writerow(["trial", "answer", "score", "limit"])
+                writer.writerow(
+                    [inspector.trial, variant, f"{score:.3f}", f"{inspector.limit:.3f}"]
+                )
+        return process(self, processors, obs)
+
+    EpisodicStrategy._policy_loop = trial
+    EpisodicStrategy._process_observation_and_notify = observe
+
+
 if __name__ == "__main__":
+    if os.environ.get("INSPECTOR"):
+        add_inspector(os.environ["INSPECTOR"], Path(os.environ["INSPECTOR_LOG"]))
     guard("_policy_loop")
     guard("_reset_loop")
     return_after_trial()

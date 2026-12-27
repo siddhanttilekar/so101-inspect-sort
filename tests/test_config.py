@@ -3,6 +3,8 @@
 import re
 from pathlib import Path
 
+from so101_inspect_sort.inspection import INSTRUCTIONS
+
 CONFIG = Path(__file__).parents[1] / "scripts" / "config.sh"
 
 # Words that would tell the policy which class the part belongs to.
@@ -30,6 +32,8 @@ def test_bin_instructions_match_the_training_data():
     trained = set(re.findall(r'"Pick up the part and place it in the ([^"]+)"', dataset))
     used = set(re.findall(r'TASK_BIN="([^"]+)"', CONFIG.read_text()))
     assert used == trained
+    said = {s.removeprefix("Pick up the part and place it in the ") for s in INSTRUCTIONS.values()}
+    assert said == trained
     assert len(used) == 4
     for name in ("rollout.sh", "rollout_eval.sh"):
         text = (scripts / name).read_text()

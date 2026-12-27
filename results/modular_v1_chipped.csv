@@ -1,0 +1,6 @@
+policy,trial,variant,part_id,position,grasped,placed_in,notes
+modular_v1_chipped,1,chipped_corner,,P2,yes,review,
+modular_v1_chipped,2,chipped_corner,,P5,yes,review,
+modular_v1_chipped,3,chipped_corner,,P1,yes,review,
+modular_v1_chipped,4,chipped_corner,,P4,yes,review,
+modular_v1_chipped,5,chipped_corner,,P3,yes,review,

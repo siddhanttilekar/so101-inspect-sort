@@ -6,6 +6,8 @@
 # PLAN_STEPS=30 ./scripts/rollout_eval.sh ... follows only the first 30 steps (1 s) of each plan
 # before looking at the cameras again (default: the value stored with the policy).
 # BIN=bowl ./scripts/rollout_eval.sh ... names the target bin in the instruction (see config.sh).
+# A policy trained on one instruction per bin runs with the inspector, which chooses the bin in
+# every trial, unless BIN is given. INSPECTOR=<file> uses another inspector than the default.
 # Keys: right arrow = end the trial or the reset pause, left arrow = repeat, Esc = stop.
 set -euo pipefail
 # shellcheck source=config.sh
@@ -14,8 +16,20 @@ POLICY="${1:?policy path or hub id}"
 NAME="rollout_${2:?name, e.g. act_v1_wall}"
 TRIALS="${3:-15}"
 policy_flags "$POLICY"
+if needs_bin "$POLICY" && [[ -z "${BIN:-}" ]]; then
+  INSPECTOR="${INSPECTOR:-outputs/inspector/inspector.pt}"
+  [[ -f "$INSPECTOR" ]] || { echo "$INSPECTOR not found; train it or set BIN" >&2; exit 1; }
+else
+  unset INSPECTOR # not for this policy, or the bin is fixed by hand
+fi
 if [[ -n "${BIN:-}" ]]; then
   TASK="Pick up the part and place it in the $TASK_BIN"
+fi
+if [[ -n "${INSPECTOR:-}" ]]; then
+  TASK="Pick up the part and place it in the metal bowl" # until the inspector has answered
+  INSPECTOR_LOG="$(dirname "$INSPECTOR")/$NAME.csv"
+  export INSPECTOR INSPECTOR_LOG
+  echo "INSPECTOR ON: it chooses the bin; answers are saved in $INSPECTOR_LOG"
 fi
 echo "Instruction: $TASK"
 ROOT="${HF_LEROBOT_HOME:-${HF_HOME:-$HOME/.cache/huggingface}/lerobot}/${HF_USER}/${NAME}"

@@ -56,3 +56,9 @@ policy_flags() {
     POLICY_FLAGS+=("--policy.n_action_steps=$PLAN_STEPS")
   fi
 }
+
+# True for a policy trained on one instruction per bin (scripts/make_instruction_dataset.py). The
+# general TASK is unknown to it, so it needs BIN or the inspector.
+needs_bin() {
+  grep -q '"repo_id": ".*-instruct_' "$1/train_config.json" 2>/dev/null
+}
