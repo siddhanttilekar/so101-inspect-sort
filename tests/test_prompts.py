@@ -8,9 +8,15 @@ SCHEDULE = Path(__file__).parents[1] / "schedules" / "multi_v1.csv"
 ROWS = list(csv.DictReader(SCHEDULE.open(newline="")))
 
 
-def test_schedule_uses_every_point_and_bin_equally() -> None:
-    assert set(Counter(row["position"] for row in ROWS).values()) == {10}
-    assert set(Counter(row["bin"] for row in ROWS).values()) == {15}
+def test_schedule_is_balanced() -> None:
+    assert sorted(Counter(row["position"] for row in ROWS).values()) == [11, 11, 11, 12, 12, 12]
+    assert Counter(row["bin"] for row in ROWS) == {
+        "ok": 18,
+        "nok_hole": 18,
+        "nok_tab": 18,
+        "review": 15,
+    }
+    assert len({(row["bin"], row["tab_direction"]) for row in ROWS}) == 4 * 4
     assert all(row["variant"] != "chipped_corner" for row in ROWS)
     for start in range(0, len(ROWS), 3):
         assert [row["position"][0] for row in ROWS[start : start + 3]] == ["A", "B", "C"]
