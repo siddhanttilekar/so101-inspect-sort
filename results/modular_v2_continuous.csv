@@ -1,0 +1,10 @@
+policy,trial,variant,part_id,position,grasped,placed_in,notes
+modular_v2_continuous,1,good,,A1,yes,ok,run 1
+modular_v2_continuous,2,missing_tab,,B2,yes,nok_tab,run 1
+modular_v2_continuous,3,missing_hole,,C1,yes,nok_hole,run 1
+modular_v2_continuous,4,missing_tab,,A2,yes,nok_tab,run 2
+modular_v2_continuous,5,chipped_corner,,B2,yes,review,run 2
+modular_v2_continuous,6,good,,C1,yes,ok,run 2
+modular_v2_continuous,7,good,,A2,yes,ok,run 3
+modular_v2_continuous,8,missing_hole,,B2,yes,nok_hole,run 3
+modular_v2_continuous,9,missing_tab,,C1,yes,nok_tab,run 3
