@@ -1,9 +1,9 @@
-"""Render evaluation results as a Markdown table and keep the README in sync.
+"""Render evaluation results as a Markdown table and keep the results page in sync.
 
 Usage:
     inspect-sort-report results/                  # print the table
     inspect-sort-report results/ --confusion      # plus true variant vs bin reached
-    inspect-sort-report results/ --readme README.md   # rewrite the results block in README
+    inspect-sort-report results/ --readme docs/results.md   # rewrite the results block
 """
 
 from __future__ import annotations
