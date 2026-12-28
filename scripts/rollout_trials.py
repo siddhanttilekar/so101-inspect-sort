@@ -10,7 +10,8 @@ uploaded. Here the arm returns to its start position directly after every trial.
 If INSPECTOR names a trained inspector (scripts/train_inspector.py), every trial starts with the
 instruction for the review bin. When the gripper closes on the part, the inspector answers and the
 instruction for the matching bin replaces it. The answers are added to the file INSPECTOR_LOG.
-When the arm is back at rest without a part, the inspector starts again for the next part.
+Every grip gets a new answer, so several parts can follow in one trial. When the arm is back at rest
+without a part, the instruction for the review bin is set again.
 """
 
 import csv
@@ -69,7 +70,7 @@ def return_after_trial() -> None:
 def add_inspector(path: str, log: Path) -> None:
     from inspector import Inspector
 
-    from so101_inspect_sort.inspection import INSTRUCTIONS, UNKNOWN
+    from so101_inspect_sort.inspection import INSTRUCTIONS, UNKNOWN, at_rest
 
     inspector = Inspector(path)
     run_trial = EpisodicStrategy._policy_loop
@@ -83,13 +84,13 @@ def add_inspector(path: str, log: Path) -> None:
 
     def observe(self: EpisodicStrategy, processors: Any, obs: Any) -> Any:
         gripper = float(obs["gripper.pos"])
-        if inspector.watcher.finished(gripper, float(obs["shoulder_lift.pos"])):
-            inspector.reset()
+        if inspector.answered and at_rest(gripper, float(obs["shoulder_lift.pos"])):
+            inspector.answered = False
             self._require_engine().set_task(INSTRUCTIONS[UNKNOWN])
-            print("Inspector: ready for the next part", flush=True)
         answer = inspector.observe(obs["wrist"], gripper)
         if answer is not None:
             variant, score = answer
+            inspector.answered = True
             # The engine drops the rest of the old plan and plans again with the new instruction.
             self._require_engine().set_task(INSTRUCTIONS[variant])
             print(f"Inspector, trial {inspector.trial}: {variant}, score {score:.3f}", flush=True)
