@@ -45,7 +45,7 @@ gripper closes.*
 
 ## Three parts on the table
 
-The policy trained with single parts gripped nothing in five attempts with three parts. I recorded 84 more
+The policy trained with single parts gripped nothing in five attempts with two or three parts. I recorded 84 more
 demonstrations (28 rounds with three parts) and trained it again with all 299. The inspector stayed the same.
 
 Each test has ten rounds with three parts, all four variants and all four tab directions.
