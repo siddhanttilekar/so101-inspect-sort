@@ -6,6 +6,7 @@
 # PLAN_STEPS=30 ./scripts/rollout_eval.sh ... follows only the first 30 steps (1 s) of each plan
 # before looking at the cameras again (default: the value stored with the policy).
 # BIN=bowl ./scripts/rollout_eval.sh ... names the target bin in the instruction (see config.sh).
+# RESET_S=120 ... makes the pause between trials longer (default 30 s); right arrow ends it early.
 # A policy trained on one instruction per bin runs with the inspector, which chooses the bin in
 # every trial, unless BIN is given. INSPECTOR=<file> uses another inspector than the default.
 # Keys: right arrow = end the trial or the reset pause, left arrow = repeat, Esc = stop.
@@ -48,5 +49,5 @@ python "$(dirname "$0")/rollout_trials.py" \
   --robot.max_relative_target="$MAX_RELATIVE_TARGET" \
   --robot.cameras="$ROLLOUT_CAMERAS" \
   --dataset.repo_id="${HF_USER}/${NAME}" --dataset.root="$ROOT" --dataset.no_stamp=true \
-  --dataset.num_episodes="$TRIALS" --dataset.episode_time_s=20 --dataset.reset_time_s=30 \
+  --dataset.num_episodes="$TRIALS" --dataset.episode_time_s=20 --dataset.reset_time_s="${RESET_S:-30}" \
   --dataset.single_task="$TASK" --dataset.private=true
