@@ -51,7 +51,7 @@ code, the schedules and the evaluation.
 |---|---|---|---|
 | ACT | implicitly, end to end | ACT | From scratch on the demonstrations (ImageNet backbone) |
 | SmolVLA | implicitly, end to end | SmolVLA | Fine-tuned from the pretrained `smolvla_base` |
-| Modular | anomaly detector (trained on good parts only) | SmolVLA, told which bin | Detector: good-part images; SmolVLA: same demonstrations with the bin named in the instruction |
+| Modular | inspector (trained on the three known variants) | SmolVLA, told which bin | Inspector: wrist images of the demonstrations; SmolVLA: demonstrations with the bin named in the instruction |
 
 End-to-end policies receive the same instruction in every episode, which does not name the
 class (enforced by [`tests/test_config.py`](../tests/test_config.py)). They can only learn
@@ -70,9 +70,12 @@ recorded episode to its label.
 | `train_v1.csv` | 90 | 30 good, 30 missing hole, 30 missing tab, into `ok`, `nok_hole`, `nok_tab`, tab facing the wall |
 | `turned_v1.csv` | 80 | 30 good and 30 missing hole with the tab left, right or towards the robot, 20 missing tab in any direction |
 | `review_v1.csv` | 45 | 15 of each seen variant, placed in `review` (only for the instruction-following policy) |
+| `multi_v1.csv` | 84 | 28 rounds with three parts on the table; five rounds go to `review` with known parts (only for the instruction-following policy) |
 | `test_wall_v1.csv` | 15 | Test: 5 of each seen variant, tab facing the wall |
 | `test_turned_v1.csv` | 10 | Test: 5 good and 5 missing hole, tab left, right or towards the robot |
 | `test_chipped_v1.csv` | 5 | Test: the held-out chipped corner |
+| `test_multi_v1.csv` | 30 | Test: ten rounds with three parts, five of them chipped |
+| `test_single_v2.csv` | 6 | Test: one part, after the training with several parts |
 
 Each episode:
 
@@ -123,6 +126,14 @@ merges the three masked datasets (215 episodes) and gives each bin its own instr
 python scripts/make_instruction_dataset.py <user> so101-inspect-sort-instruct_v1
 ```
 
+The final policy also uses the rounds with three parts (299 episodes in total):
+
+```bash
+python scripts/make_instruction_dataset.py <user> so101-inspect-sort-instruct_v3_untrimmed \
+    train_v1 turned_v1 review_v1 multi_v1
+PYTHONPATH=src python scripts/trim_dataset.py <user> so101-inspect-sort-instruct_v3_untrimmed so101-inspect-sort-instruct_v3
+```
+
 If an episode has to be discarded after recording, the schedule row must be removed with it so
 that indices stay aligned.
 
@@ -134,6 +145,7 @@ which each episode starts 5 frames before the arm is commanded to move by more t
 ends 15 frames after the last such motion. The videos are copied unchanged.
 
 ```bash
+export PYTHONPATH=src
 python scripts/trim_dataset.py <user> so101-inspect-sort-train_v2_masked so101-inspect-sort-train_v3_masked
 python scripts/trim_dataset.py <user> so101-inspect-sort-instruct_v1 so101-inspect-sort-instruct_v2
 ```

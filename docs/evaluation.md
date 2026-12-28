@@ -2,7 +2,7 @@
 
 ## Trials
 
-- Every policy runs the same 30 trials, in three parts:
+- With one part on the table, every policy runs the same 30 trials, in three parts:
 
   | Schedule | Trials | Content |
   |---|---:|---|
@@ -15,6 +15,17 @@
   is released into counts, and failed trials are not repeated.
 - Run trials with `./scripts/rollout_eval.sh`, which records both camera views. The outcome of
   every trial and the actual start position of the part are checked in the recording.
+
+## Several parts on the table
+
+- [`test_multi_v1.csv`](../schedules/test_multi_v1.csv): ten rounds with three parts each, 25 known parts and
+  5 with the held-out chipped corner, tab in all four directions.
+- The parts lie at one of two points in each of the columns A, B and C (A1 or A2, B1 or B2, C1 or C2) and are
+  sorted in the order A, B, C. One round is one recording; the trial log has one row per part.
+- In the final test the program ran without input during a round. A slip counts as an error, also if the
+  round is run again. Repeated rounds are marked in the notes of the trial log.
+- [`test_single_v2.csv`](../schedules/test_single_v2.csv): six trials with one part, to check that the policy
+  trained with several parts still handles the earlier task.
 
 ## Outcomes
 
@@ -58,10 +69,10 @@ act_v1,4,missing_tab,B02,P3,no,none,missed grasp
 reached), which shows where errors go, for example unseen defects sorted as good. Results are
 reported as counts (for example `17/20 (85%)`), since the number of trials is small.
 
-## Updating the README
+## Updating the results page
 
 ```bash
-uv run inspect-sort-report results/ --readme README.md
+uv run inspect-sort-report results/ --readme docs/results.md
 ```
 
-This replaces the table between the `results:start` and `results:end` markers in the README.
+This replaces the table between the `results:start` and `results:end` markers in [results.md](results.md).

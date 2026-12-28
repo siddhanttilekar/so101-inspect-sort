@@ -2,7 +2,7 @@ import math
 
 import numpy as np
 
-from so101_inspect_sort.inspection import UNKNOWN, ApproachWatcher, Evidence, decide
+from so101_inspect_sort.inspection import UNKNOWN, ApproachWatcher, Evidence, at_rest, decide
 
 HOLE = np.array([0.1, 0.8, 0.1])
 
@@ -22,6 +22,19 @@ def test_release_over_the_bin_gives_no_second_answer() -> None:
 
 def test_closed_gripper_at_the_start_is_not_a_grip() -> None:
     assert closing_steps([17, 5, 1, 1, 1]) == []
+
+
+def test_every_grip_gets_an_answer() -> None:
+    placed = [1, 30, 11, 11, 35, 12, 1]
+    failed = [1, 30, 12, 1]
+    assert closing_steps([*placed, 30, 11]) == [2, 8]
+    assert closing_steps([*failed, 30, 11]) == [2, 5]
+
+
+def test_at_rest_only_without_a_part() -> None:
+    assert at_rest(1, -104)
+    assert not at_rest(11, -104)
+    assert not at_rest(1, -51)
 
 
 def test_evidence_leaves_out_old_and_last_pictures() -> None:

@@ -1,0 +1,7 @@
+trial,variant,position,tab_direction
+1,good,P1,wall
+2,missing_hole,P2,left
+3,missing_tab,P3,right
+4,good,P4,robot
+5,missing_hole,P5,wall
+6,chipped_corner,P2,right

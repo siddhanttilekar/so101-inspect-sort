@@ -1,0 +1,16 @@
+policy,trial,variant,part_id,position,grasped,placed_in,notes
+modular_v2_multi_known,1,good,,A1,yes,ok,
+modular_v2_multi_known,2,missing_tab,,B2,yes,nok_tab,
+modular_v2_multi_known,3,missing_hole,,C1,yes,nok_hole,
+modular_v2_multi_known,4,missing_tab,,A2,yes,nok_tab,
+modular_v2_multi_known,5,good,,B1,no,none,finger turned the part; two empty grips
+modular_v2_multi_known,6,missing_hole,,C1,yes,nok_hole,repeated after the part of trial 5 was removed
+modular_v2_multi_known,7,missing_hole,,A1,yes,nok_hole,
+modular_v2_multi_known,8,missing_tab,,B1,yes,nok_tab,
+modular_v2_multi_known,9,good,,C2,yes,ok,
+modular_v2_multi_known,10,good,,A2,yes,ok,
+modular_v2_multi_known,11,missing_hole,,B2,yes,nok_hole,
+modular_v2_multi_known,12,missing_tab,,C1,yes,nok_tab,
+modular_v2_multi_known,13,missing_hole,,A2,yes,nok_hole,
+modular_v2_multi_known,14,good,,B2,yes,ok,
+modular_v2_multi_known,15,missing_tab,,C2,yes,review,"first grip empty, answer unknown kept for the second grip"

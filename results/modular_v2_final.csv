@@ -1,0 +1,31 @@
+policy,trial,variant,part_id,position,grasped,placed_in,notes
+modular_v2_final,1,good,,A1,yes,ok,"round repeated, reason not noted"
+modular_v2_final,2,missing_tab,,B2,yes,nok_tab,
+modular_v2_final,3,missing_hole,,C1,yes,nok_hole,
+modular_v2_final,4,missing_tab,,A2,yes,nok_tab,
+modular_v2_final,5,good,,B1,yes,ok,second grip
+modular_v2_final,6,missing_hole,,C1,yes,nok_hole,
+modular_v2_final,7,missing_hole,,A1,yes,nok_hole,
+modular_v2_final,8,missing_tab,,B1,yes,nok_tab,second grip
+modular_v2_final,9,good,,C2,yes,ok,second grip
+modular_v2_final,10,good,,A2,yes,ok,
+modular_v2_final,11,missing_hole,,B2,yes,nok_hole,
+modular_v2_final,12,missing_tab,,C1,yes,nok_tab,
+modular_v2_final,13,missing_hole,,A2,yes,nok_hole,
+modular_v2_final,14,good,,B2,yes,ok,
+modular_v2_final,15,missing_tab,,C2,no,none,part slipped in the first run of this round; right in the repeated run
+modular_v2_final,16,chipped_corner,,A1,yes,review,
+modular_v2_final,17,good,,B1,yes,ok,
+modular_v2_final,18,missing_hole,,C2,yes,nok_hole,
+modular_v2_final,19,missing_tab,,A2,yes,nok_tab,
+modular_v2_final,20,chipped_corner,,B2,yes,review,
+modular_v2_final,21,good,,C1,yes,ok,
+modular_v2_final,22,missing_hole,,A1,yes,nok_hole,
+modular_v2_final,23,missing_tab,,B2,yes,nok_tab,
+modular_v2_final,24,chipped_corner,,C2,yes,review,
+modular_v2_final,25,good,,A2,yes,ok,"round repeated, tabs were placed in the wrong direction"
+modular_v2_final,26,chipped_corner,,B1,yes,review,
+modular_v2_final,27,missing_hole,,C1,yes,nok_hole,
+modular_v2_final,28,chipped_corner,,A2,yes,review,
+modular_v2_final,29,missing_hole,,B2,yes,nok_hole,
+modular_v2_final,30,missing_tab,,C1,yes,nok_tab,

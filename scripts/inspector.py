@@ -135,6 +135,7 @@ class Inspector:
 
     def reset(self) -> None:
         self.step = 0
+        self.answered = False  # an answer was given since the arm was last at rest
         self.watcher = ApproachWatcher()
         self.evidence = Evidence(WINDOW, SKIP)
 
@@ -144,7 +145,7 @@ class Inspector:
         return float(scores[0]), probabilities[0]
 
     def observe(self, image: np.ndarray, gripper: float) -> tuple[str, float] | None:
-        """Process one control step; returns (variant or unknown, score) once, at the grip."""
+        """Process one control step; returns (variant or unknown, score) at every grip."""
         closing = self.watcher.update(gripper)
         if closing:
             return decide(*self.evidence.select(self.step), self.limit)

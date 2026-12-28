@@ -1,0 +1,7 @@
+policy,trial,variant,part_id,position,grasped,placed_in,notes
+modular_v2_single,1,good,,P1,yes,ok,
+modular_v2_single,2,missing_hole,,P2,no,none,three empty grips to the right of the part
+modular_v2_single,3,missing_tab,,P3,yes,nok_tab,
+modular_v2_single,4,good,,P4,yes,ok,
+modular_v2_single,5,missing_hole,,P5,yes,nok_hole,
+modular_v2_single,6,chipped_corner,,P2,no,none,finger turned the part; empty grips

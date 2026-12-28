@@ -24,25 +24,38 @@ INSTRUCTIONS = {
 # Gripper opening in percent. It is about 1 when closed, 25 to 40 when open and 11 around a part.
 OPEN = 22.0
 CLOSING = 18.0
+EMPTY = 5.0
+# Shoulder lift in degrees. It is about -104 at rest and above -40 over the table and the bins.
+REST = -90.0
 
 
 class ApproachWatcher:
-    """Follow the gripper through one trial: closed, open (approach), closing on the part."""
+    """Follow the gripper: closed, open (approach), closing on the part, and closed again.
+
+    The gripper is only fully closed after a part was placed or after a failed grip. Then the next
+    approach starts, wherever the arm is: it does not always return to rest between two parts.
+    """
 
     def __init__(self) -> None:
         self.opened = False
         self.closed = False
 
     def update(self, gripper: float) -> bool:
-        """Return True once, in the step in which the gripper closes after the approach."""
+        """Return True in the step in which the gripper closes after an approach."""
         if self.closed:
-            return False
-        if gripper > OPEN:
+            if gripper < EMPTY:
+                self.opened = self.closed = False
+        elif gripper > OPEN:
             self.opened = True
         elif self.opened and gripper < CLOSING:
             self.closed = True
             return True
         return False
+
+
+def at_rest(gripper: float, lift: float) -> bool:
+    """Whether the arm is back at rest without a part."""
+    return gripper < EMPTY and lift < REST
 
 
 class Evidence:
