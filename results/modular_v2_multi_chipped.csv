@@ -1,0 +1,16 @@
+policy,trial,variant,part_id,position,grasped,placed_in,notes
+modular_v2_multi_chipped,1,chipped_corner,,A1,yes,review,
+modular_v2_multi_chipped,2,good,,B1,no,none,finger turned the part; empty grips
+modular_v2_multi_chipped,3,missing_hole,,C2,yes,nok_hole,
+modular_v2_multi_chipped,4,missing_tab,,A2,yes,nok_tab,
+modular_v2_multi_chipped,5,chipped_corner,,B2,yes,review,
+modular_v2_multi_chipped,6,good,,C1,yes,ok,
+modular_v2_multi_chipped,7,missing_hole,,A1,yes,nok_hole,repeated: first run was right but went on to the next part with the old answer
+modular_v2_multi_chipped,8,missing_tab,,B2,yes,nok_tab,
+modular_v2_multi_chipped,9,chipped_corner,,C2,yes,review,second grip
+modular_v2_multi_chipped,10,good,,A2,yes,ok,
+modular_v2_multi_chipped,11,chipped_corner,,B1,yes,review,
+modular_v2_multi_chipped,12,missing_hole,,C1,yes,nok_hole,
+modular_v2_multi_chipped,13,chipped_corner,,A2,yes,review,
+modular_v2_multi_chipped,14,missing_hole,,B2,yes,nok_hole,
+modular_v2_multi_chipped,15,missing_tab,,C1,yes,nok_tab,

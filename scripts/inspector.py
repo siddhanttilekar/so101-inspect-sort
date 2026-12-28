@@ -144,7 +144,10 @@ class Inspector:
         return float(scores[0]), probabilities[0]
 
     def observe(self, image: np.ndarray, gripper: float) -> tuple[str, float] | None:
-        """Process one control step; returns (variant or unknown, score) once, at the grip."""
+        """Process one control step; returns (variant or unknown, score) at the grip.
+
+        There is one answer until reset() is called, see ApproachWatcher.finished().
+        """
         closing = self.watcher.update(gripper)
         if closing:
             return decide(*self.evidence.select(self.step), self.limit)

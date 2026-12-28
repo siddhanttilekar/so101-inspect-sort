@@ -7,6 +7,7 @@
 # before looking at the cameras again (default: the value stored with the policy).
 # BIN=bowl ./scripts/rollout_eval.sh ... names the target bin in the instruction (see config.sh).
 # RESET_S=120 ... makes the pause between trials longer (default 30 s); right arrow ends it early.
+# TRIAL_S=60 ... gives each trial more time, for several parts in one trial (default 20 s).
 # A policy trained on one instruction per bin runs with the inspector, which chooses the bin in
 # every trial, unless BIN is given. INSPECTOR=<file> uses another inspector than the default.
 # Keys: right arrow = end the trial or the reset pause, left arrow = repeat, Esc = stop.
@@ -40,7 +41,7 @@ if [[ -e "$ROOT" ]]; then
   exit 1
 fi
 
-# 20 s is longer than every demonstration (at most 17.6 s) but leaves little time in which the
+# 20 s is longer than every demonstration with one part (at most 17.6 s) but leaves little time in which the
 # policy starts again on an empty table.
 python "$(dirname "$0")/rollout_trials.py" \
   --strategy.type=episodic \
@@ -49,5 +50,5 @@ python "$(dirname "$0")/rollout_trials.py" \
   --robot.max_relative_target="$MAX_RELATIVE_TARGET" \
   --robot.cameras="$ROLLOUT_CAMERAS" \
   --dataset.repo_id="${HF_USER}/${NAME}" --dataset.root="$ROOT" --dataset.no_stamp=true \
-  --dataset.num_episodes="$TRIALS" --dataset.episode_time_s=20 --dataset.reset_time_s="${RESET_S:-30}" \
+  --dataset.num_episodes="$TRIALS" --dataset.episode_time_s="${TRIAL_S:-20}" --dataset.reset_time_s="${RESET_S:-30}" \
   --dataset.single_task="$TASK" --dataset.private=true

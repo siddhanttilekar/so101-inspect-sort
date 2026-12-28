@@ -24,6 +24,9 @@ INSTRUCTIONS = {
 # Gripper opening in percent. It is about 1 when closed, 25 to 40 when open and 11 around a part.
 OPEN = 22.0
 CLOSING = 18.0
+EMPTY = 5.0
+# Shoulder lift in degrees. It is about -104 at rest and above -40 over the table and the bins.
+REST = -90.0
 
 
 class ApproachWatcher:
@@ -43,6 +46,14 @@ class ApproachWatcher:
             self.closed = True
             return True
         return False
+
+    def finished(self, gripper: float, lift: float) -> bool:
+        """Whether the arm is back at rest without a part, so that the next part can follow.
+
+        True after a part was placed and after a failed grip. The next answer must not be the old
+        one: the arm may take another part or try the same one again.
+        """
+        return self.closed and gripper < EMPTY and lift < REST
 
 
 class Evidence:

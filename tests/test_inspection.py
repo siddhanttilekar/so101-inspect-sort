@@ -24,6 +24,16 @@ def test_closed_gripper_at_the_start_is_not_a_grip() -> None:
     assert closing_steps([17, 5, 1, 1, 1]) == []
 
 
+def test_next_part_only_after_the_arm_is_back_at_rest_without_a_part() -> None:
+    watcher = ApproachWatcher()
+    assert not watcher.finished(1, -104)  # nothing gripped yet
+    for value in (1, 30, 11):
+        watcher.update(value)
+    assert not watcher.finished(11, -104)  # still holds the part
+    assert not watcher.finished(1, 20)  # placed it, but is still over the bin
+    assert watcher.finished(1, -104)
+
+
 def test_evidence_leaves_out_old_and_last_pictures() -> None:
     evidence = Evidence(window=60, skip=8)
     for step in (0, 50, 80, 95):
